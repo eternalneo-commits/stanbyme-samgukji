@@ -78,8 +78,8 @@ window.CAMPAIGN_CHAPTERS = [
     title: '1장. 탁현 「도원결의」', idiom: '도원결의(桃園結義)', bg: 'assets/bg_main.jpg',
     reward: { gold: 100, stones: 1, treasure: '쌍고검', unlock: ['liubei', 'guanyu', 'zhangfei'] },
     introLines: [
-      { speaker: '해설', img: 'assets/gen_zhugeliang.jpg', badge: '장터', text: '황건적의 검은 부적 때문에 「지혜의 서」에서 글자가 사라졌습니다. 문제를 맞히면 글자가 되살아나 성문의 부적을 깨뜨립니다.' },
-      { speaker: '글방울', img: 'assets/gen_zhugeliang.jpg', badge: '책령', text: '큰일이야! 글자가 또 도망갔어. 네가 되살려 줘!' }
+      { speaker: '해설', img: 'assets/npc_narrator.jpg', badge: '장터', text: '황건적의 검은 부적 때문에 「지혜의 서」에서 글자가 사라졌습니다. 문제를 맞히면 글자가 되살아나 성문의 부적을 깨뜨립니다.' },
+      { speaker: '글방울', img: 'assets/npc_geulbangul.jpg', badge: '책령', text: '큰일이야! 글자가 또 도망갔어. 네가 되살려 줘!' }
     ],
     tutorialQuiz: {
       q: '[튜토리얼] 백성을 괴롭히는 황건적을 막기 위해 스스로 모인 군대는?',
@@ -95,24 +95,24 @@ window.CAMPAIGN_CHAPTERS = [
         { id: 'c1_1b', label: '“먼저 같이 밥부터 먹어요.”', trait: 'ben', reply: '관우가 고향을 떠난 사연을 조용히 털어놓았습니다.', sp: '관우', img: 'assets/gen_guanyu.jpg' },
         { id: 'c1_1c', label: '“좋아요, 제가 심판 볼게요!”', trait: 'might', reply: '콰앙— 탁자가 부서지고 둘이 서로의 힘을 인정했습니다!', sp: '장비', img: 'assets/gen_zhangfei.jpg' }
       ]},
-      { type: 'line', speaker: '장세평', img: 'assets/gen_caocao.jpg', badge: '상인', text: '말 50필을 드리면, 여러분은 무엇을 지키겠소?' },
+      { type: 'line', speaker: '장세평', img: 'assets/card_zhangshiping.jpg', badge: '상인', text: '말 50필을 드리면, 여러분은 무엇을 지키겠소?' },
       { type: 'choice', prompt: '선택 2. 서생이 대신 대답한다.', options: [
-        { id: 'c1_2a', label: '“장부를 만들어 한 필도 헛되이 쓰지 않겠어요.”', trait: 'wis', reply: '상인이 감탄하며 철까지 보태 주었습니다!', sp: '장세평', img: 'assets/gen_caocao.jpg' },
+        { id: 'c1_2a', label: '“장부를 만들어 한 필도 헛되이 쓰지 않겠어요.”', trait: 'wis', reply: '상인이 감탄하며 철까지 보태 주었습니다!', sp: '장세평', img: 'assets/card_zhangshiping.jpg' },
         { id: 'c1_2b', label: '“마을 사람들이 안심하고 자게 하겠어요.”', trait: 'ben', reply: '마을 사람들이 주먹밥을 싸 들고 찾아왔습니다!', sp: '유비', img: 'assets/gen_liubei.jpg' },
         { id: 'c1_2c', label: '“맨 앞에서 달려 적을 물리치겠어요.”', trait: 'might', reply: '장비가 신나서 선봉 깃발을 멋지게 만들었습니다!', sp: '장비', img: 'assets/gen_zhangfei.jpg' }
       ]},
       { type: 'line', speaker: '유비', img: 'assets/gen_liubei.jpg', badge: '도원결의', text: '성은 달라도 오늘부터 우리는 형제요. 어려울 때 등을 돌리지 않겠소!' },
-      { type: 'line', speaker: '글방울', img: 'assets/gen_zhugeliang.jpg', badge: '인연 발동!', text: '지혜의 서가 빛나! 인연 「도원결의」 발동, 3인 파티가 열렸어!' },
+      { type: 'line', speaker: '글방울', img: 'assets/npc_geulbangul.jpg', badge: '인연 발동!', text: '지혜의 서가 빛나! 인연 「도원결의」 발동, 3인 파티가 열렸어!' },
       { type: 'choice', isTactic: true, prompt: '선택 3. 황건적이 온다! 작전을 정한다.', options: [
-        { id: 'c1_3a', label: '“좁은 골짜기로 끌어들여요.”', trait: 'wis', effect: 'gateCut', reply: '성문 단계 적 체력이 15% 줄어듭니다!', sp: '글방울', img: 'assets/gen_zhugeliang.jpg' },
+        { id: 'c1_3a', label: '“좁은 골짜기로 끌어들여요.”', trait: 'wis', effect: 'gateCut', reply: '성문 단계 적 체력이 15% 줄어듭니다!', sp: '글방울', img: 'assets/npc_geulbangul.jpg' },
         { id: 'c1_3b', label: '“피난 길부터 지켜요.”', trait: 'ben', effect: 'hpUp', reply: '아군 최대 체력이 15% 늘어납니다!', sp: '유비', img: 'assets/gen_liubei.jpg' },
         { id: 'c1_3c', label: '“기세를 몰아 정면 돌파!”', trait: 'might', effect: 'energyUp', reply: '필살기 기력이 50%로 시작합니다!', sp: '장비', img: 'assets/gen_zhangfei.jpg' }
       ]}
     ],
     stages: [
-      { key: 'gate', name: '황건 목책', img: 'assets/gen_zhangfei.jpg', hp: 200, pattern: '연습 단계' },
-      { key: 'siege', name: '황건 본진', img: 'assets/gen_lubu.jpg', hp: 260, pattern: '3문제마다 검은 부적으로 보기 1개 2초 가림', hideEvery: 3, hideLabel: '검은 부적' },
-      { key: 'duel', name: '등무 → 정원지', img: 'assets/gen_lubu.jpg', hp: 340, pattern: '절반 체력에서 장비 → 관우 교대', heroA: 'zhangfei', heroB: 'guanyu', swapName: '대장 정원지' }
+      { key: 'gate', name: '황건 목책', img: 'assets/npc_yellow_turban.jpg', hp: 200, pattern: '연습 단계' },
+      { key: 'siege', name: '황건 본진', img: 'assets/npc_yellow_turban.jpg', hp: 260, pattern: '3문제마다 검은 부적으로 보기 1개 2초 가림', hideEvery: 3, hideLabel: '검은 부적' },
+      { key: 'duel', name: '등무 → 정원지', img: 'assets/npc_yellow_turban.jpg', hp: 340, pattern: '절반 체력에서 장비 → 관우 교대', heroA: 'zhangfei', heroB: 'guanyu', swapName: '대장 정원지' }
     ],
     quizzes: [
       { cat: 'math', q: '말 50필 중 28필을 나눠 주면 몇 필이 남을까?', o: ['22필', '20필', '24필', '18필'], a: 0, e: '50 - 28 = 22필입니다.' },
@@ -122,7 +122,7 @@ window.CAMPAIGN_CHAPTERS = [
       { cat: 'english', q: '세 형제가 맹세한 밭의 ‘복숭아’는 영어로?', o: ['peach', 'apple', 'grape', 'orange'], a: 0, e: 'peach = 복숭아입니다.' }
     ],
     linesAfter: [
-      { speaker: '글방울', img: 'assets/gen_zhugeliang.jpg', badge: '첫 장 귀환', text: '첫 장을 찾았어! 그런데 나머지는 낙양 쪽으로 날아갔어.' },
+      { speaker: '글방울', img: 'assets/npc_geulbangul.jpg', badge: '첫 장 귀환', text: '첫 장을 찾았어! 그런데 나머지는 낙양 쪽으로 날아갔어.' },
       { speaker: '유비', img: 'assets/gen_liubei.jpg', badge: '다음 장', text: '가세. 다음 장 「호뢰관」이 우리를 기다리네.' }
     ],
     battleQuotes: { first: '유비: “글자가 돌아왔소. 길이 열리오!”', wrong: '글방울: “괜찮아, 한 번 더 보면 기억날 거야.”', ult: '장비: “형님들, 비키시오!”', win: '관우: “물러가라. 다시는 백성을 괴롭히지 마라.”' }
@@ -134,12 +134,12 @@ window.CAMPAIGN_CHAPTERS = [
     title: '2장. 호뢰관 「일당백」', idiom: '일당백(一當百)', bg: 'assets/bg_battle.jpg',
     reward: { gold: 110, stones: 1, treasure: '장팔사모', unlock: ['yuanshu'], retryUnlock: 'lubu', retryTreasure: '방천화극' },
     introLines: [
-      { speaker: '원소', img: 'assets/gen_caocao.jpg', badge: '연합군', text: '화웅을 상대할 장수가 정말 아무도 없소?' },
+      { speaker: '원소', img: 'assets/gen_yuanshao.jpg', badge: '연합군', text: '화웅을 상대할 장수가 정말 아무도 없소?' },
       { speaker: '관우', img: 'assets/gen_guanyu.jpg', badge: '자원', text: '제가 가겠습니다. (차 한 잔 식기 전에 돌아오겠습니다.)' }
     ],
     steps: [
       { type: 'choice', prompt: '선택 1. 막사 사람들이 관우를 비웃는다.', options: [
-        { id: 'c2_1a', label: '“이 장수의 지난 공을 하나씩 말씀드릴게요.”', trait: 'wis', reply: '원소가 고개를 끄덕이며 지도를 내주었습니다.', sp: '원소', img: 'assets/gen_caocao.jpg' },
+        { id: 'c2_1a', label: '“이 장수의 지난 공을 하나씩 말씀드릴게요.”', trait: 'wis', reply: '원소가 고개를 끄덕이며 지도를 내주었습니다.', sp: '원소', img: 'assets/gen_yuanshao.jpg' },
         { id: 'c2_1b', label: '“따뜻한 차 한 잔 드시고 가세요.”', trait: 'ben', reply: '관우가 “식기 전에 돌아오겠다”고 약속합니다!', sp: '관우', img: 'assets/gen_guanyu.jpg' },
         { id: 'c2_1c', label: '“북은 제가 칠게요!”', trait: 'might', reply: '웅장한 북소리에 병사들의 사기가 치솟습니다!', sp: '장비', img: 'assets/gen_zhangfei.jpg' }
       ]},
@@ -152,14 +152,14 @@ window.CAMPAIGN_CHAPTERS = [
         { id: 'c2_2c', label: '“내가 앞장설게요. 따라오세요!”', trait: 'might', reply: '병사들이 우레 같은 함성을 질렀습니다!', sp: '장비', img: 'assets/gen_zhangfei.jpg' }
       ]},
       { type: 'choice', isTactic: true, prompt: '선택 3. 호뢰관 작전을 정한다.', options: [
-        { id: 'c2_3a', label: '관문의 약한 곳을 살핀다', trait: 'wis', effect: 'gateCut', reply: '성문 단계 적 체력이 15% 줄어듭니다!', sp: '글방울', img: 'assets/gen_zhugeliang.jpg' },
+        { id: 'c2_3a', label: '관문의 약한 곳을 살핀다', trait: 'wis', effect: 'gateCut', reply: '성문 단계 적 체력이 15% 줄어듭니다!', sp: '글방울', img: 'assets/npc_geulbangul.jpg' },
         { id: 'c2_3b', label: '서로를 지키며 나아간다', trait: 'ben', effect: 'hpUp', reply: '아군 최대 체력이 15% 늘어납니다!', sp: '유비', img: 'assets/gen_liubei.jpg' },
         { id: 'c2_3c', label: '한꺼번에 돌격한다', trait: 'might', effect: 'energyUp', reply: '필살기 기력이 50%로 시작합니다!', sp: '장비', img: 'assets/gen_zhangfei.jpg' }
       ]}
     ],
     stages: [
-      { key: 'gate', name: '호뢰관 문지기', img: 'assets/gen_lubu.jpg', hp: 220, pattern: '연습 단계' },
-      { key: 'siege', name: '화웅', img: 'assets/gen_zhangfei.jpg', hp: 270, pattern: '3문제마다 긴장 압박', hideEvery: 3, hideLabel: '화웅의 기세' },
+      { key: 'gate', name: '호뢰관 문지기', img: 'assets/card_dongzhuo.jpg', hp: 220, pattern: '연습 단계' },
+      { key: 'siege', name: '화웅', img: 'assets/card_dongzhuo.jpg', hp: 270, pattern: '3문제마다 긴장 압박', hideEvery: 3, hideLabel: '화웅의 기세' },
       { key: 'duel', name: '여포 봉선', img: 'assets/gen_lubu.jpg', hp: 340, pattern: '절반 체력에서 삼형제 교대', heroA: 'guanyu', heroB: 'zhangfei', swapName: '천하무쌍 여포' }
     ],
     quizzes: [
@@ -171,7 +171,7 @@ window.CAMPAIGN_CHAPTERS = [
     ],
     linesAfter: [
       { speaker: '여포', img: 'assets/gen_lubu.jpg', badge: '후퇴', text: '오늘은 물러가지만, 다시 만날 것이다!' },
-      { speaker: '원소', img: 'assets/gen_caocao.jpg', badge: '합류', text: '그대들을 얕본 것을 사과하오. 필요할 때 내 깃발을 빌려주겠소.' }
+      { speaker: '원소', img: 'assets/gen_yuanshao.jpg', badge: '합류', text: '그대들을 얕본 것을 사과하오. 필요할 때 내 깃발을 빌려주겠소.' }
     ],
     battleQuotes: { first: '여포: “겁 없이 왔구나!”', wrong: '글방울: “조금만 더 집중해 보자!”', ult: '장비: “형님, 이번엔 내 차례요!”', win: '유비: “함께였기에 이겼소.”' }
   },
@@ -182,7 +182,7 @@ window.CAMPAIGN_CHAPTERS = [
     title: '3장. 낙양 「군웅할거」', idiom: '군웅할거(群雄割據)', bg: 'assets/bg_battle.jpg',
     reward: { gold: 110, stones: 1, treasure: '청룡언월도', unlock: ['diaochan'], retryUnlock: 'caocao' },
     introLines: [
-      { speaker: '글방울', img: 'assets/gen_zhugeliang.jpg', badge: '불타는 도성', text: '책들이 타고 있어! 글자가 연기처럼 날아가!' },
+      { speaker: '글방울', img: 'assets/npc_geulbangul.jpg', badge: '불타는 도성', text: '책들이 타고 있어! 글자가 연기처럼 날아가!' },
       { speaker: '유비', img: 'assets/gen_liubei.jpg', badge: '인품', text: '성보다 사람이 먼저요.' }
     ],
     steps: [
@@ -191,22 +191,22 @@ window.CAMPAIGN_CHAPTERS = [
         { id: 'c3_1b', label: '“갇힌 사람부터 도와요.”', trait: 'ben', reply: '구한 글 선생님이 소중한 책 목록을 건넸습니다!', sp: '유비', img: 'assets/gen_liubei.jpg' },
         { id: 'c3_1c', label: '“무너진 문을 밀어 길을 열어요.”', trait: 'might', reply: '장비와 힘겨루기하듯 문을 활짝 열었습니다!', sp: '장비', img: 'assets/gen_zhangfei.jpg' }
       ]},
-      { type: 'line', speaker: '손견', img: 'assets/gen_zhouyu.jpg', badge: '우물 속 도장', text: '이것은 옥새… 잠시 내가 맡아 두겠소.' },
+      { type: 'line', speaker: '손견', img: 'assets/card_sunjian.jpg', badge: '우물 속 도장', text: '이것은 옥새… 잠시 내가 맡아 두겠소.' },
       { type: 'choice', prompt: '선택 2. 서생은 옥새를 보았다.', options: [
-        { id: 'c3_2a', label: '“새겨진 글자를 먼저 읽어 봐요.”', trait: 'wis', reply: '글방울이 옥새의 오래된 전설을 알려 주었습니다.', sp: '글방울', img: 'assets/gen_zhugeliang.jpg' },
+        { id: 'c3_2a', label: '“새겨진 글자를 먼저 읽어 봐요.”', trait: 'wis', reply: '글방울이 옥새의 오래된 전설을 알려 주었습니다.', sp: '글방울', img: 'assets/npc_geulbangul.jpg' },
         { id: 'c3_2b', label: '“백성에게 돌아가야 할 물건이에요.”', trait: 'ben', reply: '유비가 서생의 말을 마음 깊이 새겼습니다.', sp: '유비', img: 'assets/gen_liubei.jpg' },
-        { id: 'c3_2c', label: '“함부로 가져가면 안 돼요!”', trait: 'might', reply: '손견이 서생의 당당한 용기를 칭찬했습니다.', sp: '손견', img: 'assets/gen_zhouyu.jpg' }
+        { id: 'c3_2c', label: '“함부로 가져가면 안 돼요!”', trait: 'might', reply: '손견이 서생의 당당한 용기를 칭찬했습니다.', sp: '손견', img: 'assets/card_sunjian.jpg' }
       ]},
       { type: 'line', speaker: '조조', img: 'assets/gen_caocao.jpg', badge: '추격 주장', text: '지금 쫓지 않으면 동탁을 놓치오!' },
       { type: 'choice', isTactic: true, prompt: '선택 3. 추격 작전을 정한다.', options: [
-        { id: 'c3_3a', label: '매복이 있을 곳을 살핀다', trait: 'wis', effect: 'gateCut', reply: '성문 단계 적 체력이 15% 줄어듭니다!', sp: '글방울', img: 'assets/gen_zhugeliang.jpg' },
+        { id: 'c3_3a', label: '매복이 있을 곳을 살핀다', trait: 'wis', effect: 'gateCut', reply: '성문 단계 적 체력이 15% 줄어듭니다!', sp: '글방울', img: 'assets/npc_geulbangul.jpg' },
         { id: 'c3_3b', label: '뒤처진 병사를 챙긴다', trait: 'ben', effect: 'hpUp', reply: '아군 최대 체력이 15% 늘어납니다!', sp: '유비', img: 'assets/gen_liubei.jpg' },
         { id: 'c3_3c', label: '빠르게 뒤쫓는다', trait: 'might', effect: 'energyUp', reply: '필살기 기력이 50%로 시작합니다!', sp: '장비', img: 'assets/gen_zhangfei.jpg' }
       ]}
     ],
     stages: [
       { key: 'gate', name: '불타는 성문', img: 'assets/gen_caocao.jpg', hp: 220, pattern: '연습 단계' },
-      { key: 'siege', name: '동탁군 후위', img: 'assets/gen_lubu.jpg', hp: 260, pattern: '연기가 보기 1개를 2초 가림', hideEvery: 3, hideLabel: '연기' },
+      { key: 'siege', name: '동탁군 후위', img: 'assets/card_dongzhuo.jpg', hp: 260, pattern: '연기가 보기 1개를 2초 가림', hideEvery: 3, hideLabel: '연기' },
       { key: 'duel', name: '서영', img: 'assets/gen_caocao.jpg', hp: 300, pattern: '매복 기습 결전', heroA: 'guanyu', heroB: 'liubei', swapName: '매복장 서영' }
     ],
     quizzes: [
@@ -217,7 +217,7 @@ window.CAMPAIGN_CHAPTERS = [
       { cat: 'trivia', q: '황제의 도장을 무엇이라 할까?', o: ['옥새', '목검', '병법서', '깃발'], a: 0, e: '옥새는 황제의 권위를 상징하는 도장입니다.' }
     ],
     linesAfter: [
-      { speaker: '초선', img: 'assets/gen_zhouyu.jpg', badge: '동료 합류', text: '칼이 없어도 할 수 있는 일이 있어요. 글을 되찾는 길이라면 저도 함께하겠어요.' }
+      { speaker: '초선', img: 'assets/gen_diaochan.jpg', badge: '동료 합류', text: '칼이 없어도 할 수 있는 일이 있어요. 글을 되찾는 길이라면 저도 함께하겠어요.' }
     ],
     battleQuotes: { first: '관우: “연기 속에서도 길은 있소.”', wrong: '글방울: “콜록! 다시 천천히 읽어 봐.”', ult: '장비: “도망치지 말고 서라!”', win: '유비: “모두가 땅을 다툴 때, 우리는 사람을 얻읍시다.”' }
   },
@@ -235,18 +235,18 @@ window.CAMPAIGN_CHAPTERS = [
       { type: 'line', requires: 'c1_1b', speaker: '관우', img: 'assets/gen_guanyu.jpg', badge: '기억된 선택', text: '너에게만 말하마. 처음 같이 먹은 밥을 잊은 적이 없다.' },
       { type: 'line', requires: 'c2_1b', speaker: '관우', img: 'assets/gen_guanyu.jpg', badge: '기억된 선택', text: '그때의 따뜻한 차도 기억한다.' },
       { type: 'choice', prompt: '선택 1. 떠나기 전 무엇을 할까?', options: [
-        { id: 'c4_1a', label: '“지도에 다섯 관문을 표시해요.”', trait: 'wis', reply: '지름길 하나를 미리 발견했습니다!', sp: '글방울', img: 'assets/gen_zhugeliang.jpg' },
+        { id: 'c4_1a', label: '“지도에 다섯 관문을 표시해요.”', trait: 'wis', reply: '지름길 하나를 미리 발견했습니다!', sp: '글방울', img: 'assets/npc_geulbangul.jpg' },
         { id: 'c4_1b', label: '“감사의 편지를 남겨요.”', trait: 'ben', reply: '조조가 감동해 통행을 눈감아 주었습니다.', sp: '조조', img: 'assets/gen_caocao.jpg' },
         { id: 'c4_1c', label: '“수레는 제가 지킬게요!”', trait: 'might', reply: '관우가 든든한 작은 목검을 건넸습니다.', sp: '관우', img: 'assets/gen_guanyu.jpg' }
       ]},
-      { type: 'line', speaker: '문지기', img: 'assets/gen_zhangfei.jpg', badge: '닫힌 관문', text: '통행증 없이는 못 지나간다!' },
+      { type: 'line', speaker: '문지기', img: 'assets/card_xiahouyuan.jpg', badge: '닫힌 관문', text: '통행증 없이는 못 지나간다!' },
       { type: 'choice', prompt: '선택 2. 지친 가족 일행이 쉬어 가자고 한다.', options: [
         { id: 'c4_2a', label: '“해 지기 전 거리를 계산해 볼게요.”', trait: 'wis', reply: '가장 알맞은 쉼터를 찾아냈습니다.', sp: '관우', img: 'assets/gen_guanyu.jpg' },
         { id: 'c4_2b', label: '“잠시 쉬어요. 모두 함께 가야 해요.”', trait: 'ben', reply: '마을 노인이 안전한 길을 알려 주었습니다.', sp: '관우', img: 'assets/gen_guanyu.jpg' },
         { id: 'c4_2c', label: '“제가 앞에서 길을 살필게요.”', trait: 'might', reply: '앞쪽의 매복을 먼저 발견했습니다!', sp: '관우', img: 'assets/gen_guanyu.jpg' }
       ]},
       { type: 'choice', isTactic: true, prompt: '선택 3. 관문 돌파 작전을 정한다.', options: [
-        { id: 'c4_3a', label: '통행 규칙을 읽고 설득한다', trait: 'wis', effect: 'gateCut', reply: '성문 단계 적 체력이 15% 줄어듭니다!', sp: '글방울', img: 'assets/gen_zhugeliang.jpg' },
+        { id: 'c4_3a', label: '통행 규칙을 읽고 설득한다', trait: 'wis', effect: 'gateCut', reply: '성문 단계 적 체력이 15% 줄어듭니다!', sp: '글방울', img: 'assets/npc_geulbangul.jpg' },
         { id: 'c4_3b', label: '일행을 가운데 두고 지킨다', trait: 'ben', effect: 'hpUp', reply: '아군 최대 체력이 15% 늘어납니다!', sp: '관우', img: 'assets/gen_guanyu.jpg' },
         { id: 'c4_3c', label: '말을 몰아 돌파한다', trait: 'might', effect: 'energyUp', reply: '필살기 기력이 50%로 시작합니다!', sp: '관우', img: 'assets/gen_guanyu.jpg' }
       ]}
@@ -276,12 +276,12 @@ window.CAMPAIGN_CHAPTERS = [
     title: '5장. 융중 「삼고초려」', idiom: '삼고초려(三顧草廬)', bg: 'assets/bg_main.jpg',
     reward: { gold: 130, stones: 1, treasure: '학우선', unlock: ['xushu', 'zhugeliang'] },
     introLines: [
-      { speaker: '서서', img: 'assets/gen_zhugeliang.jpg', badge: '서서 합류!', text: '어머니를 모시러 가야 합니다. 융중에 누운 용, 와룡 제갈량을 직접 찾아가셔야 합니다.' },
-      { speaker: '동자', img: 'assets/gen_zhugeliang.jpg', badge: '첫 방문', text: '선생님은 아침에 나가셨어요.' }
+      { speaker: '서서', img: 'assets/gen_xushu.jpg', badge: '서서 합류!', text: '어머니를 모시러 가야 합니다. 융중에 누운 용, 와룡 제갈량을 직접 찾아가셔야 합니다.' },
+      { speaker: '동자', img: 'assets/npc_narrator.jpg', badge: '첫 방문', text: '선생님은 아침에 나가셨어요.' }
     ],
     steps: [
       { type: 'choice', prompt: '선택 1. 빈손으로 돌아가야 한다.', options: [
-        { id: 'c5_1a', label: '“다음에 오실 날을 여쭤봐요.”', trait: 'wis', reply: '동자가 고맙다며 힌트 두루마리를 주었습니다.', sp: '동자', img: 'assets/gen_zhugeliang.jpg' },
+        { id: 'c5_1a', label: '“다음에 오실 날을 여쭤봐요.”', trait: 'wis', reply: '동자가 고맙다며 힌트 두루마리를 주었습니다.', sp: '동자', img: 'assets/npc_narrator.jpg' },
         { id: 'c5_1b', label: '“정성 담은 편지를 남겨요.”', trait: 'ben', reply: '유비가 정성스럽게 편지를 함께 적었습니다.', sp: '유비', img: 'assets/gen_liubei.jpg' },
         { id: 'c5_1c', label: '“내일 새벽에 다시 와요!”', trait: 'might', reply: '장비가 씩씩하게 새벽 당번을 맡았습니다.', sp: '장비', img: 'assets/gen_zhangfei.jpg' }
       ]},
@@ -293,7 +293,7 @@ window.CAMPAIGN_CHAPTERS = [
         { id: 'c5_2c', label: '“장비 아저씨를 붙잡고 있을게요.”', trait: 'might', reply: '한바탕 힘겨루기 끝에 모두 조용해졌습니다!', sp: '장비', img: 'assets/gen_zhangfei.jpg' }
       ]},
       { type: 'choice', isTactic: true, prompt: '선택 3. 제갈량의 지혜 시험을 앞둔 각오는?', options: [
-        { id: 'c5_3a', label: '천하의 형세를 그려 보인다', trait: 'wis', effect: 'gateCut', reply: '첫 단계 상대 체력이 15% 줄어듭니다!', sp: '글방울', img: 'assets/gen_zhugeliang.jpg' },
+        { id: 'c5_3a', label: '천하의 형세를 그려 보인다', trait: 'wis', effect: 'gateCut', reply: '첫 단계 상대 체력이 15% 줄어듭니다!', sp: '글방울', img: 'assets/npc_geulbangul.jpg' },
         { id: 'c5_3b', label: '백성 이야기를 들려준다', trait: 'ben', effect: 'hpUp', reply: '아군 최대 체력이 15% 늘어납니다!', sp: '유비', img: 'assets/gen_liubei.jpg' },
         { id: 'c5_3c', label: '지키겠다는 각오를 말한다', trait: 'might', effect: 'energyUp', reply: '필살기 기력이 50%로 시작합니다!', sp: '장비', img: 'assets/gen_zhangfei.jpg' }
       ]}
@@ -312,7 +312,7 @@ window.CAMPAIGN_CHAPTERS = [
     ],
     linesAfter: [
       { speaker: '제갈량', img: 'assets/gen_zhugeliang.jpg', badge: '제갈량 합류!', text: '세 번이나 오셨군요. 제 지혜를 보태겠습니다.' },
-      { speaker: '글방울', img: 'assets/gen_zhugeliang.jpg', badge: '책장 귀환', text: '와, 책장이 한꺼번에 돌아왔어!' }
+      { speaker: '글방울', img: 'assets/npc_geulbangul.jpg', badge: '책장 귀환', text: '와, 책장이 한꺼번에 돌아왔어!' }
     ],
     battleQuotes: { first: '제갈량: “천천히 답해 보시지요.”', wrong: '제갈량: “틀림도 배움의 한 걸음입니다.”', ult: '유비: “물고기가 물을 만난 기분이오!”', win: '유비: “선생과 함께라면 두려울 것이 없소.”' }
   },
@@ -327,7 +327,7 @@ window.CAMPAIGN_CHAPTERS = [
       { speaker: '유비', img: 'assets/gen_liubei.jpg', badge: '인의', text: '나를 믿고 온 사람들을 버릴 수는 없소.' }
     ],
     steps: [
-      { type: 'line', requires: 'c1_2b', speaker: '글방울', img: 'assets/gen_zhugeliang.jpg', badge: '기억된 선택', text: '탁현에서 온 사람들이 산길을 안내해 주었어!' },
+      { type: 'line', requires: 'c1_2b', speaker: '글방울', img: 'assets/npc_geulbangul.jpg', badge: '기억된 선택', text: '탁현에서 온 사람들이 산길을 안내해 주었어!' },
       { type: 'choice', prompt: '선택 1. 긴 피난 행렬을 어떻게 도울까?', options: [
         { id: 'c6_1a', label: '“조를 나눠 번호를 붙여요.”', trait: 'wis', reply: '길 잃는 사람이 한 명도 없어졌습니다.', sp: '제갈량', img: 'assets/gen_zhugeliang.jpg' },
         { id: 'c6_1b', label: '“아이와 어르신을 수레에 태워요.”', trait: 'ben', reply: '백성들이 서로 식량을 나누며 힘냈습니다.', sp: '유비', img: 'assets/gen_liubei.jpg' },
@@ -348,7 +348,7 @@ window.CAMPAIGN_CHAPTERS = [
     stages: [
       { key: 'gate', name: '추격대', img: 'assets/gen_caocao.jpg', hp: 240, pattern: '연습 단계' },
       { key: 'siege', name: '겹겹의 포위', img: 'assets/gen_caocao.jpg', hp: 280, pattern: '보기 가림 포위 공격', hideEvery: 3, hideLabel: '포위망' },
-      { key: 'duel', name: '하후은', img: 'assets/gen_lubu.jpg', hp: 320, pattern: '절반 체력에서 조운 → 장비 교대', heroA: 'zhaoyun', heroB: 'zhangfei', swapName: '추격장 하후은' }
+      { key: 'duel', name: '하후은', img: 'assets/card_xiahoudun.jpg', hp: 320, pattern: '절반 체력에서 조운 → 장비 교대', heroA: 'zhaoyun', heroB: 'zhangfei', swapName: '추격장 하후은' }
     ],
     quizzes: [
       { cat: 'idiom', q: '혼자서 한 필의 말을 타고 싸움에 나서는 것은?', o: ['단기필마', '삼고초려', '금상첨화', '유비무환'], a: 0, e: '단기필마(單騎匹馬)입니다.' },
@@ -374,17 +374,17 @@ window.CAMPAIGN_CHAPTERS = [
       { speaker: '제갈량', img: 'assets/gen_zhugeliang.jpg', badge: '확신', text: '사흘이면 됩니다.' }
     ],
     steps: [
-      { type: 'line', requires: 'c1_2a', speaker: '글방울', img: 'assets/gen_zhugeliang.jpg', badge: '기억된 선택', text: '장세평이 장부를 믿고 군량을 보내 왔어!' },
+      { type: 'line', requires: 'c1_2a', speaker: '글방울', img: 'assets/npc_geulbangul.jpg', badge: '기억된 선택', text: '장세평이 장부를 믿고 군량을 보내 왔어!' },
       { type: 'choice', prompt: '선택 1. 안개 낀 강에서 무엇을 할까?', options: [
         { id: 'c7_1a', label: '“짚단을 몇 개 실을지 계산할게요.”', trait: 'wis', reply: '화살을 예상보다 더 많이 모았습니다!', sp: '제갈량', img: 'assets/gen_zhugeliang.jpg' },
         { id: 'c7_1b', label: '“뱃사공들에게 따뜻한 국을 드려요.”', trait: 'ben', reply: '사공들이 힘껏 노를 저어 무사히 돌아왔습니다.', sp: '주유', img: 'assets/gen_zhouyu.jpg' },
         { id: 'c7_1c', label: '“북을 크게 칠게요!”', trait: 'might', reply: '조조군이 놀라 화살을 빗발처럼 쏘았습니다!', sp: '제갈량', img: 'assets/gen_zhugeliang.jpg' }
       ]},
-      { type: 'line', speaker: '글방울', img: 'assets/gen_zhugeliang.jpg', badge: '고육지계', text: '노장 황개가 제 몸을 아프게 해서 상대를 속이는 ‘고육지계’를 쓰려 해!' },
+      { type: 'line', speaker: '글방울', img: 'assets/npc_geulbangul.jpg', badge: '고육지계', text: '노장 황개가 제 몸을 아프게 해서 상대를 속이는 ‘고육지계’를 쓰려 해!' },
       { type: 'choice', prompt: '선택 2. 서생은 황개가 걱정된다.', options: [
         { id: 'c7_2a', label: '“들키지 않게 편지 문장을 다듬어요.”', trait: 'wis', reply: '조조가 거짓 항복 편지를 깜빡 속았습니다.', sp: '주유', img: 'assets/gen_zhouyu.jpg' },
-        { id: 'c7_2b', label: '“끝나면 꼭 치료해 드릴게요.”', trait: 'ben', reply: '황개가 호쾌하게 웃으며 고마워했습니다.', sp: '황개', img: 'assets/gen_zhouyu.jpg' },
-        { id: 'c7_2c', label: '“배를 함께 몰겠어요!”', trait: 'might', reply: '선봉 불배에 힘찬 깃발이 올랐습니다!', sp: '황개', img: 'assets/gen_zhouyu.jpg' }
+        { id: 'c7_2b', label: '“끝나면 꼭 치료해 드릴게요.”', trait: 'ben', reply: '황개가 호쾌하게 웃으며 고마워했습니다.', sp: '황개', img: 'assets/card_huanggai.jpg' },
+        { id: 'c7_2c', label: '“배를 함께 몰겠어요!”', trait: 'might', reply: '선봉 불배에 힘찬 깃발이 올랐습니다!', sp: '황개', img: 'assets/card_huanggai.jpg' }
       ]},
       { type: 'choice', isTactic: true, prompt: '선택 3. 화공 작전을 정한다.', options: [
         { id: 'c7_3a', label: '동남풍이 불 때를 기다린다', trait: 'wis', effect: 'gateCut', reply: '성문 단계 적 체력이 15% 줄어듭니다!', sp: '제갈량', img: 'assets/gen_zhugeliang.jpg' },
@@ -406,7 +406,7 @@ window.CAMPAIGN_CHAPTERS = [
     ],
     linesAfter: [
       { requires: 'c4_1b', speaker: '조조', img: 'assets/gen_caocao.jpg', badge: '기억된 선택', text: '화용도에서 운장, 그때 남긴 편지를 아직 간직하고 있소.' },
-      { speaker: '손상향', img: 'assets/gen_zhaoyun.jpg', badge: '손상향 합류!', text: '활 대신 문제로 겨뤘는데 졌네! 재미있으니 나도 따라갈게!' }
+      { speaker: '손상향', img: 'assets/gen_sunshangxiang.jpg', badge: '손상향 합류!', text: '활 대신 문제로 겨뤘는데 졌네! 재미있으니 나도 따라갈게!' }
     ],
     battleQuotes: { first: '주유: “바람만 불면 우리가 이긴다.”', wrong: '글방울: “안개가 곧 걷힐 거야!”', ult: '제갈량: “동남풍이여, 지금이오!”', win: '황개: “이 정도 상처는 아무것도 아니오!”' }
   },
@@ -417,16 +417,16 @@ window.CAMPAIGN_CHAPTERS = [
     title: '8장. 한중 「계륵」', idiom: '계륵(雞肋)', bg: 'assets/bg_battle.jpg',
     reward: { gold: 160, stones: 3, unlock: ['huangzhong', 'machao'] },
     introLines: [
-      { speaker: '마초', img: 'assets/gen_zhaoyun.jpg', badge: '서량 기병', text: '몇 해 전부터 이 깃발 아래 있었소. 한중의 길은 내가 압니다.' },
-      { speaker: '황충', img: 'assets/gen_guanyu.jpg', badge: '노장', text: '내 나이가 많다고 빼지 마시오!' }
+      { speaker: '마초', img: 'assets/gen_machao.jpg', badge: '서량 기병', text: '몇 해 전부터 이 깃발 아래 있었소. 한중의 길은 내가 압니다.' },
+      { speaker: '황충', img: 'assets/gen_huangzhong.jpg', badge: '노장', text: '내 나이가 많다고 빼지 마시오!' }
     ],
     steps: [
       { type: 'line', requires: 'c1_2c', speaker: '장비', img: 'assets/gen_zhangfei.jpg', badge: '기억된 선택', text: '예전의 선봉 깃발을 꺼냈소! 힘이 솟는군!' },
-      { type: 'line', requires: 'c7_2b', speaker: '글방울', img: 'assets/gen_zhugeliang.jpg', badge: '기억된 선택', text: '황개 장군에게서 감사 편지가 도착했어!' },
+      { type: 'line', requires: 'c7_2b', speaker: '글방울', img: 'assets/npc_geulbangul.jpg', badge: '기억된 선택', text: '황개 장군에게서 감사 편지가 도착했어!' },
       { type: 'choice', prompt: '선택 1. 노장 황충을 어떻게 도울까?', options: [
-        { id: 'c8_1a', label: '“높은 산의 위치를 조사해요.”', trait: 'wis', reply: '정군산의 유리한 봉우리를 찾았습니다.', sp: '황충', img: 'assets/gen_guanyu.jpg' },
-        { id: 'c8_1b', label: '“따뜻한 갑옷을 챙겨 드려요.”', trait: 'ben', reply: '황충이 환하게 웃으며 고마워했습니다.', sp: '황충', img: 'assets/gen_guanyu.jpg' },
-        { id: 'c8_1c', label: '“활쏘기 연습 상대가 될게요.”', trait: 'might', reply: '황충의 활솜씨가 더욱 날카로워졌습니다!', sp: '황충', img: 'assets/gen_guanyu.jpg' }
+        { id: 'c8_1a', label: '“높은 산의 위치를 조사해요.”', trait: 'wis', reply: '정군산의 유리한 봉우리를 찾았습니다.', sp: '황충', img: 'assets/gen_huangzhong.jpg' },
+        { id: 'c8_1b', label: '“따뜻한 갑옷을 챙겨 드려요.”', trait: 'ben', reply: '황충이 환하게 웃으며 고마워했습니다.', sp: '황충', img: 'assets/gen_huangzhong.jpg' },
+        { id: 'c8_1c', label: '“활쏘기 연습 상대가 될게요.”', trait: 'might', reply: '황충의 활솜씨가 더욱 날카로워졌습니다!', sp: '황충', img: 'assets/gen_huangzhong.jpg' }
       ]},
       { type: 'line', speaker: '조조', img: 'assets/gen_caocao.jpg', badge: '암호', text: '오늘 밤 암호는… 계륵.' },
       { type: 'choice', prompt: '선택 2. 암호의 뜻을 알아냈다!', options: [
@@ -437,13 +437,13 @@ window.CAMPAIGN_CHAPTERS = [
       { type: 'choice', isTactic: true, prompt: '선택 3. 정군산 작전을 정한다.', options: [
         { id: 'c8_3a', label: '높은 곳에서 때를 기다린다', trait: 'wis', effect: 'gateCut', reply: '성문 단계 적 체력이 15% 줄어듭니다!', sp: '제갈량', img: 'assets/gen_zhugeliang.jpg' },
         { id: 'c8_3b', label: '쉬어 가며 번갈아 지킨다', trait: 'ben', effect: 'hpUp', reply: '아군 최대 체력이 15% 늘어납니다!', sp: '유비', img: 'assets/gen_liubei.jpg' },
-        { id: 'c8_3c', label: '산 아래로 내달린다', trait: 'might', effect: 'energyUp', reply: '필살기 기력이 50%로 시작합니다!', sp: '마초', img: 'assets/gen_zhaoyun.jpg' }
+        { id: 'c8_3c', label: '산 아래로 내달린다', trait: 'might', effect: 'energyUp', reply: '필살기 기력이 50%로 시작합니다!', sp: '마초', img: 'assets/gen_machao.jpg' }
       ]}
     ],
     stages: [
       { key: 'gate', name: '산 아래 진지', img: 'assets/gen_caocao.jpg', hp: 260, pattern: '연습 단계' },
       { key: 'siege', name: '정군산', img: 'assets/gen_caocao.jpg', hp: 300, pattern: '암호 방해 (보기 1개 2초 가림)', hideEvery: 3, hideLabel: '계륵 암호' },
-      { key: 'duel', name: '하후연', img: 'assets/gen_lubu.jpg', hp: 340, pattern: '정군산 결전', heroA: 'huangzhong', heroB: 'machao', swapName: '장수 하후연' }
+      { key: 'duel', name: '하후연', img: 'assets/card_xiahouyuan.jpg', hp: 340, pattern: '정군산 결전', heroA: 'huangzhong', heroB: 'machao', swapName: '장수 하후연' }
     ],
     quizzes: [
       { cat: 'idiom', q: '나이가 들어도 기운이 넘친다는 말은?', o: ['노익장', '작심삼일', '오리무중', '동상이몽'], a: 0, e: '노익장(老益壯): 황충을 대표하는 말입니다.' },
@@ -454,7 +454,7 @@ window.CAMPAIGN_CHAPTERS = [
     ],
     linesAfter: [
       { speaker: '유비', img: 'assets/gen_liubei.jpg', badge: '한중왕', text: '이 자리는 함께 싸운 모두의 것이오.' },
-      { speaker: '글방울', img: 'assets/gen_zhugeliang.jpg', badge: '합류', text: '황충, 마초 장군이 합류하고 책장이 거의 다 모였어!' }
+      { speaker: '글방울', img: 'assets/npc_geulbangul.jpg', badge: '합류', text: '황충, 마초 장군이 합류하고 책장이 거의 다 모였어!' }
     ],
     battleQuotes: { first: '황충: “늙은 활이 어떤지 보여 주마.”', wrong: '글방울: “암호를 다시 천천히 읽어 봐!”', ult: '마초: “비단 갑옷의 돌격이다!”', win: '황충: “하하, 아직 쓸 만하지?”' }
   },
@@ -465,7 +465,7 @@ window.CAMPAIGN_CHAPTERS = [
     title: '9장. 이릉(백제성) 「백제탁고」', idiom: '백제탁고(白帝託孤)', bg: 'assets/bg_battle.jpg',
     reward: { gold: 170, stones: 2, title: '약속의 수호자' },
     introLines: [
-      { speaker: '해설', img: 'assets/gen_liubei.jpg', badge: '도원의 기억', text: '관우와 장비가 차례로 돌아오지 못했습니다. 하지만 도원의 기억은 파티와 함께 끝까지 싸웁니다.' },
+      { speaker: '해설', img: 'assets/npc_narrator.jpg', badge: '도원의 기억', text: '관우와 장비가 차례로 돌아오지 못했습니다. 하지만 도원의 기억은 파티와 함께 끝까지 싸웁니다.' },
       { speaker: '유비', img: 'assets/gen_liubei.jpg', badge: '빈자리', text: '아우들이… 돌아오지 못한다는구나.' }
     ],
     steps: [
@@ -474,8 +474,8 @@ window.CAMPAIGN_CHAPTERS = [
         { id: 'c9_1b', label: '“함께 아우들 이야기를 해요.”', trait: 'ben', reply: '유비가 복숭아밭의 따뜻한 추억을 들려주었습니다.', sp: '유비', img: 'assets/gen_liubei.jpg' },
         { id: 'c9_1c', label: '“제가 곁에서 지킬게요.”', trait: 'might', reply: '유비가 쌍고검을 조용히 쓰다듬었습니다.', sp: '유비', img: 'assets/gen_liubei.jpg' }
       ]},
-      { type: 'line', speaker: '육손', img: 'assets/gen_zhouyu.jpg', badge: '불타는 숲', text: '더위에 지친 지금이 때다.' },
-      { type: 'line', requires: 'c8_2b', speaker: '글방울', img: 'assets/gen_zhugeliang.jpg', badge: '기억된 선택', text: '전에 돌려보낸 사람들이 고마웠다며 강가에 배를 내어 주었어!' },
+      { type: 'line', speaker: '육손', img: 'assets/card_luxun.jpg', badge: '불타는 숲', text: '더위에 지친 지금이 때다.' },
+      { type: 'line', requires: 'c8_2b', speaker: '글방울', img: 'assets/npc_geulbangul.jpg', badge: '기억된 선택', text: '전에 돌려보낸 사람들이 고마웠다며 강가에 배를 내어 주었어!' },
       { type: 'choice', prompt: '선택 2. 퇴각할 때 무엇을 챙길까?', options: [
         { id: 'c9_2a', label: '“물길 지도요.”', trait: 'wis', reply: '가장 안전한 나루를 찾아냈습니다.', sp: '조운', img: 'assets/gen_zhaoyun.jpg' },
         { id: 'c9_2b', label: '“다친 병사들이요.”', trait: 'ben', reply: '병사들이 서로 부축하며 모두 함께 물러났습니다.', sp: '유비', img: 'assets/gen_liubei.jpg' },
@@ -488,9 +488,9 @@ window.CAMPAIGN_CHAPTERS = [
       ]}
     ],
     stages: [
-      { key: 'gate', name: '불타는 진영', img: 'assets/gen_zhouyu.jpg', hp: 260, pattern: '연기가 보기 1개를 2초 가림', hideEvery: 3, hideLabel: '연기' },
-      { key: 'siege', name: '숲길 포위', img: 'assets/gen_zhouyu.jpg', hp: 280, pattern: '연속 정답으로 탈출!', hideEvery: 3, hideLabel: '불길' },
-      { key: 'duel', name: '육손의 추격 (탈출 거리)', img: 'assets/gen_zhouyu.jpg', hp: 340, pattern: '이기는 것이 아닌 지켜 내는 퇴각전', heroA: 'zhaoyun', heroB: 'zhugeliang', swapName: '육손의 추격군' }
+      { key: 'gate', name: '불타는 진영', img: 'assets/card_luxun.jpg', hp: 260, pattern: '연기가 보기 1개를 2초 가림', hideEvery: 3, hideLabel: '연기' },
+      { key: 'siege', name: '숲길 포위', img: 'assets/card_luxun.jpg', hp: 280, pattern: '연속 정답으로 탈출!', hideEvery: 3, hideLabel: '불길' },
+      { key: 'duel', name: '육손의 추격 (탈출 거리)', img: 'assets/card_luxun.jpg', hp: 340, pattern: '이기는 것이 아닌 지켜 내는 퇴각전', heroA: 'zhaoyun', heroB: 'zhugeliang', swapName: '육손의 추격군' }
     ],
     quizzes: [
       { cat: 'idiom', q: '임금이 떠나며 어린 자식을 믿을 신하에게 맡기는 일은?', o: ['백제탁고', '도원결의', '계륵', '일당백'], a: 0, e: '백제탁고(白帝託孤)입니다.' },
@@ -512,17 +512,17 @@ window.CAMPAIGN_CHAPTERS = [
     title: '10장. 남만 「칠종칠금」', idiom: '칠종칠금(七縱七擒)', bg: 'assets/bg_main.jpg',
     reward: { gold: 180, stones: 3, unlock: ['menghuo', 'zhurong'] },
     introLines: [
-      { speaker: '맹획', img: 'assets/gen_zhangfei.jpg', badge: '첫 만남', text: '길을 몰라 잡혔을 뿐이다!' },
+      { speaker: '맹획', img: 'assets/gen_menghuo.jpg', badge: '첫 만남', text: '길을 몰라 잡혔을 뿐이다!' },
       { speaker: '제갈량', img: 'assets/gen_zhugeliang.jpg', badge: '포용', text: '그럼 돌아가서 다시 오시오.' }
     ],
     steps: [
-      { type: 'line', requires: 'c6_1b', speaker: '글방울', img: 'assets/gen_zhugeliang.jpg', badge: '기억된 선택', text: '장판파에서 도왔던 어르신의 가족이 남만 길을 안내해 주었어!' },
+      { type: 'line', requires: 'c6_1b', speaker: '글방울', img: 'assets/npc_geulbangul.jpg', badge: '기억된 선택', text: '장판파에서 도왔던 어르신의 가족이 남만 길을 안내해 주었어!' },
       { type: 'choice', prompt: '선택 1. 위연이 “또 놓아줘요?”라고 묻는다.', options: [
         { id: 'c10_1a', label: '“왜 졌는지 스스로 알게 해야 해요.”', trait: 'wis', reply: '제갈량이 흐뭇하게 웃으며 부채를 잠시 맡겼습니다.', sp: '제갈량', img: 'assets/gen_zhugeliang.jpg' },
-        { id: 'c10_1b', label: '“마음으로 따라야 오래가요.”', trait: 'ben', reply: '맹획의 병사들마저 감동해 미소 지었습니다.', sp: '맹획', img: 'assets/gen_zhangfei.jpg' },
+        { id: 'c10_1b', label: '“마음으로 따라야 오래가요.”', trait: 'ben', reply: '맹획의 병사들마저 감동해 미소 지었습니다.', sp: '맹획', img: 'assets/gen_menghuo.jpg' },
         { id: 'c10_1c', label: '“또 와도 또 이기면 돼요!”', trait: 'might', reply: '위연이 껄껄 웃으며 고개를 끄덕였습니다.', sp: '제갈량', img: 'assets/gen_zhugeliang.jpg' }
       ]},
-      { type: 'line', speaker: '글방울', img: 'assets/gen_zhugeliang.jpg', badge: '독 안개의 샘', text: '이 샘물은 마시면 말을 못 하게 돼!' },
+      { type: 'line', speaker: '글방울', img: 'assets/npc_geulbangul.jpg', badge: '독 안개의 샘', text: '이 샘물은 마시면 말을 못 하게 돼!' },
       { type: 'choice', prompt: '선택 2. 어떻게 건널까?', options: [
         { id: 'c10_2a', label: '“오래된 책에서 해독초를 찾아요.”', trait: 'wis', reply: '책 속 지혜로 해독초를 찾아냈습니다!', sp: '제갈량', img: 'assets/gen_zhugeliang.jpg' },
         { id: 'c10_2b', label: '“마을 사람에게 정중히 여쭤요.”', trait: 'ben', reply: '마을 사람이 맑은 샘을 기꺼이 알려 주었습니다.', sp: '제갈량', img: 'assets/gen_zhugeliang.jpg' },
@@ -535,9 +535,9 @@ window.CAMPAIGN_CHAPTERS = [
       ]}
     ],
     stages: [
-      { key: 'gate', name: '밀림 목책', img: 'assets/gen_zhangfei.jpg', hp: 260, pattern: '연습 단계' },
-      { key: 'siege', name: '코끼리 부대', img: 'assets/gen_zhangfei.jpg', hp: 280, pattern: '쿵쿵 진동 압박', hideEvery: 3, hideLabel: '안개' },
-      { key: 'duel', name: '맹획 (7회 승부)', img: 'assets/gen_zhangfei.jpg', hp: 340, pattern: '사로잡기 → 놓아주기 결전', heroA: 'zhugeliang', heroB: 'zhaoyun', swapName: '남만왕 맹획' }
+      { key: 'gate', name: '밀림 목책', img: 'assets/gen_menghuo.jpg', hp: 260, pattern: '연습 단계' },
+      { key: 'siege', name: '코끼리 부대', img: 'assets/gen_menghuo.jpg', hp: 280, pattern: '쿵쿵 진동 압박', hideEvery: 3, hideLabel: '안개' },
+      { key: 'duel', name: '맹획 (7회 승부)', img: 'assets/gen_menghuo.jpg', hp: 340, pattern: '사로잡기 → 놓아주기 결전', heroA: 'zhugeliang', heroB: 'zhaoyun', swapName: '남만왕 맹획' }
     ],
     quizzes: [
       { cat: 'idiom', q: '일곱 번 놓아주고 일곱 번 잡는다는 말은?', o: ['칠종칠금', '백제탁고', '도원결의', '계륵'], a: 0, e: '칠종칠금(七縱七擒)입니다.' },
@@ -547,8 +547,8 @@ window.CAMPAIGN_CHAPTERS = [
       { cat: 'trivia', q: '부채를 든 촉나라의 승상은?', o: ['제갈량', '여포', '조조', '원소'], a: 0, e: '제갈량입니다.' }
     ],
     linesAfter: [
-      { speaker: '맹획', img: 'assets/gen_zhangfei.jpg', badge: '동료 합류!', text: '일곱 번이나 놓아주다니… 이제 마음으로 따르겠소. 이제 우리는 친구요!' },
-      { speaker: '축융 부인', img: 'assets/gen_lubu.jpg', badge: '동료 합류!', text: '남편이 졌으면 나도 졌지. 대신 다음엔 우리가 앞장서겠어!' }
+      { speaker: '맹획', img: 'assets/gen_menghuo.jpg', badge: '동료 합류!', text: '일곱 번이나 놓아주다니… 이제 마음으로 따르겠소. 이제 우리는 친구요!' },
+      { speaker: '축융 부인', img: 'assets/gen_zhurong.jpg', badge: '동료 합류!', text: '남편이 졌으면 나도 졌지. 대신 다음엔 우리가 앞장서겠어!' }
     ],
     battleQuotes: { first: '맹획: “이번엔 다를 것이다!”', wrong: '글방울: “마음을 얻는 길은 천천히!”', ult: '제갈량: “지혜로 평화를 이루리라.”', win: '맹획: “이제 우리는 친구요.”' }
   },
@@ -559,33 +559,33 @@ window.CAMPAIGN_CHAPTERS = [
     title: '11장. 오장원 「국궁진췌」', idiom: '국궁진췌(鞠躬盡瘁)', bg: 'assets/bg_battle.jpg',
     reward: { gold: 250, stones: 3, treasure: '전국옥새', unlock: ['jiangwei'], retryUnlock: 'simayi', isFinale: true },
     introLines: [
-      { speaker: '강유', img: 'assets/gen_zhaoyun.jpg', badge: '강유 합류!', text: '승상께 배운 것을 전장에서 보이겠습니다.' },
+      { speaker: '강유', img: 'assets/gen_jiangwei.jpg', badge: '강유 합류!', text: '승상께 배운 것을 전장에서 보이겠습니다.' },
       { speaker: '제갈량', img: 'assets/gen_zhugeliang.jpg', badge: '미소', text: '좋은 제자를 얻어 마음이 놓이는구나.' }
     ],
     steps: [
       { type: 'line', requires: 'c5_2b', speaker: '제갈량', img: 'assets/gen_zhugeliang.jpg', badge: '기억된 선택', text: '처음 만난 날, 네가 조용히 마당을 쓸던 것이 생각난다.' },
       { type: 'choice', prompt: '선택 1. 밤늦도록 등불을 켠 제갈량에게 무엇을 할까?', options: [
-        { id: 'c11_1a', label: '“할 일을 나눠 적어 드릴게요.”', trait: 'wis', reply: '강유와 함께 일을 나누어 정리했습니다.', sp: '강유', img: 'assets/gen_zhaoyun.jpg' },
+        { id: 'c11_1a', label: '“할 일을 나눠 적어 드릴게요.”', trait: 'wis', reply: '강유와 함께 일을 나누어 정리했습니다.', sp: '강유', img: 'assets/gen_jiangwei.jpg' },
         { id: 'c11_1b', label: '“오늘은 푹 주무세요.”', trait: 'ben', reply: '제갈량이 따뜻하게 미소 지었습니다.', sp: '제갈량', img: 'assets/gen_zhugeliang.jpg' },
-        { id: 'c11_1c', label: '“보초는 제가 설게요.”', trait: 'might', reply: '진영의 사기가 힘차게 올랐습니다.', sp: '강유', img: 'assets/gen_zhaoyun.jpg' }
+        { id: 'c11_1c', label: '“보초는 제가 설게요.”', trait: 'might', reply: '진영의 사기가 힘차게 올랐습니다.', sp: '강유', img: 'assets/gen_jiangwei.jpg' }
       ]},
-      { type: 'line', requires: 'c10_1b', speaker: '글방울', img: 'assets/gen_zhugeliang.jpg', badge: '기억된 선택', text: '맹획이 보낸 식량 수레가 도착했어!' },
+      { type: 'line', requires: 'c10_1b', speaker: '글방울', img: 'assets/npc_geulbangul.jpg', badge: '기억된 선택', text: '맹획이 보낸 식량 수레가 도착했어!' },
       { type: 'choice', isTactic: true, prompt: '선택 2. 사마의에 맞선 마지막 작전을 정한다.', options: [
         { id: 'c11_2a', label: '농사를 지으며 오래 버틴다', trait: 'wis', effect: 'gateCut', reply: '성문 단계 적 체력이 15% 줄어듭니다!', sp: '제갈량', img: 'assets/gen_zhugeliang.jpg' },
         { id: 'c11_2b', label: '마을에 피해가 없게 진을 친다', trait: 'ben', effect: 'hpUp', reply: '아군 최대 체력이 15% 늘어납니다!', sp: '제갈량', img: 'assets/gen_zhugeliang.jpg' },
-        { id: 'c11_2c', label: '앞장서 도전장을 보낸다', trait: 'might', effect: 'energyUp', reply: '필살기 기력이 50%로 시작합니다!', sp: '강유', img: 'assets/gen_zhaoyun.jpg' }
+        { id: 'c11_2c', label: '앞장서 도전장을 보낸다', trait: 'might', effect: 'energyUp', reply: '필살기 기력이 50%로 시작합니다!', sp: '강유', img: 'assets/gen_jiangwei.jpg' }
       ]},
       { type: 'line', speaker: '제갈량', img: 'assets/gen_zhugeliang.jpg', badge: '부탁', text: '강유, 병법을 맡기마. 서생아, 「지혜의 서」는 네 것이다.' },
       { type: 'choice', isFinalChoice: true, prompt: '선택 3. 서생의 마지막 대답.', options: [
-        { id: 'c11_3a', label: '“배운 것을 책으로 남길게요.”', trait: 'wis', reply: '지혜의 서의 마지막 빈 쪽에 황금빛 글자가 새겨졌습니다!', sp: '글방울', img: 'assets/gen_zhugeliang.jpg' },
+        { id: 'c11_3a', label: '“배운 것을 책으로 남길게요.”', trait: 'wis', reply: '지혜의 서의 마지막 빈 쪽에 황금빛 글자가 새겨졌습니다!', sp: '글방울', img: 'assets/npc_geulbangul.jpg' },
         { id: 'c11_3b', label: '“사람들에게 글을 가르칠게요.”', trait: 'ben', reply: '장터 아이들이 기쁘게 모여들었습니다.', sp: '제갈량', img: 'assets/gen_zhugeliang.jpg' },
-        { id: 'c11_3c', label: '“끝까지 지켜 낼게요.”', trait: 'might', reply: '강유와 굳게 손을 맞잡았습니다.', sp: '강유', img: 'assets/gen_zhaoyun.jpg' }
+        { id: 'c11_3c', label: '“끝까지 지켜 낼게요.”', trait: 'might', reply: '강유와 굳게 손을 맞잡았습니다.', sp: '강유', img: 'assets/gen_jiangwei.jpg' }
       ]}
     ],
     stages: [
       { key: 'gate', name: '위수의 진지', img: 'assets/gen_caocao.jpg', hp: 280, pattern: '연습 단계' },
       { key: 'siege', name: '굳게 닫힌 본진', img: 'assets/gen_caocao.jpg', hp: 320, pattern: '철벽 방패 (보기 가림)', hideEvery: 2, hideLabel: '철벽 방패' },
-      { key: 'duel', name: '사마의', img: 'assets/gen_caocao.jpg', hp: 340, pattern: '오답 노트 연동 최종 결전', heroA: 'zhugeliang', heroB: 'jiangwei', swapName: '책사 사마의', useWrongNote: true }
+      { key: 'duel', name: '사마의', img: 'assets/gen_simayi.jpg', hp: 340, pattern: '오답 노트 연동 최종 결전', heroA: 'zhugeliang', heroB: 'jiangwei', swapName: '책사 사마의', useWrongNote: true }
     ],
     quizzes: [
       { cat: 'idiom', q: '몸을 굽혀 온 힘을 다한다는 말은?', o: ['국궁진췌', '도원결의', '계륵', '일석이조'], a: 0, e: '국궁진췌(鞠躬盡瘁)입니다.' },
@@ -595,9 +595,9 @@ window.CAMPAIGN_CHAPTERS = [
       { cat: 'trivia', q: '제갈량이 마지막으로 진을 친 곳은?', o: ['오장원', '적벽', '호뢰관', '탁현'], a: 0, e: '오장원입니다.' }
     ],
     linesAfter: [
-      { speaker: '글방울', img: 'assets/gen_zhugeliang.jpg', badge: '완성!', text: '마지막 장이야. 「지혜의 서」가 완성됐어!' },
-      { requires: 'c9_1b', speaker: '해설', img: 'assets/gen_liubei.jpg', badge: '도원의 추억', text: '복숭아밭에 선 삼형제의 모습이 책 속에 따뜻하게 떠오릅니다.' },
-      { requires: 'c3_2b', speaker: '해설', img: 'assets/gen_liubei.jpg', badge: '기억된 선택', text: '전국옥새를 받으며 “백성에게 돌아가야 할 물건”이라던 유비의 말이 울려 퍼집니다.' }
+      { speaker: '글방울', img: 'assets/npc_geulbangul.jpg', badge: '완성!', text: '마지막 장이야. 「지혜의 서」가 완성됐어!' },
+      { requires: 'c9_1b', speaker: '해설', img: 'assets/npc_narrator.jpg', badge: '도원의 추억', text: '복숭아밭에 선 삼형제의 모습이 책 속에 따뜻하게 떠오릅니다.' },
+      { requires: 'c3_2b', speaker: '해설', img: 'assets/npc_narrator.jpg', badge: '기억된 선택', text: '전국옥새를 받으며 “백성에게 돌아가야 할 물건”이라던 유비의 말이 울려 퍼집니다.' }
     ],
     battleQuotes: { first: '제갈량: “약속을 지키러 왔소.”', wrong: '글방울: “마지막까지 포기하지 마!”', ult: '강유: “승상의 뜻을 잇겠습니다!”', win: '사마의: “과연 천하의 인재로다.”' }
   }

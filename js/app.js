@@ -376,7 +376,13 @@
         window.audio.startBGM('battle');
       } else {
         resetParticles('petal');
-        window.audio.startBGM('lobby');
+        const bgmByView = {
+          map: 'map',
+          story: 'story',
+          generals: 'generals',
+          idioms: 'idioms'
+        };
+        window.audio.startBGM(bgmByView[name] || 'lobby');
       }
       try { history.pushState({ view: name }, ''); } catch {}
     }
@@ -1540,7 +1546,7 @@
         $('hud-title').textContent = ch.title;
         state.view = 'ch1';
         resetParticles(ch.num === 7 || ch.num === 9 ? 'ember' : 'petal');
-        window.audio.startBGM(ch.num >= 9 ? 'battle' : 'lobby');
+        window.audio.startBGM(`story_${ch.num}`);
       },
       goView: (v) => showView(v),
       addWrongNote: (q) => {
@@ -1685,7 +1691,7 @@
 
   document.addEventListener('pointerdown', function unlockAudio() {
     window.audio.ensure();
-    if (!window.audio.bgmPlaying) window.audio.startBGM(state.view === 'battle' ? 'battle' : 'lobby');
+    if (!window.audio.bgmPlaying) window.audio.startBGM(window.audio.bgmMode || 'lobby');
     document.removeEventListener('pointerdown', unlockAudio);
   }, { once: true });
 

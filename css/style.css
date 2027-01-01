@@ -336,17 +336,17 @@ button:active {
   font-weight: 700;
 }
 
-/* 부유하는 영웅 3인 카드 */
+/* 부유하는 영웅 4인 카드 */
 .lobby-hero-cards {
   position: relative;
-  width: 490px;
-  height: 360px;
+  width: 540px;
+  height: 365px;
   flex-shrink: 0;
 }
 
 .float-card {
   position: absolute;
-  width: 190px;
+  width: 162px;
   border-radius: 18px;
   overflow: hidden;
   border: 2px solid rgba(244, 214, 140, 0.55);
@@ -365,22 +365,24 @@ button:active {
 .float-card span {
   display: block;
   text-align: center;
-  padding: 8px 0;
+  padding: 7px 0;
   font-family: var(--font-serif);
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 700;
   letter-spacing: 0.14em;
   color: var(--gold-bright);
   background: linear-gradient(180deg, #1b242c, #0f1519);
 }
 
-.fc-1 { left: 10px; top: 75px; transform: rotate(-7deg); animation: floatA 6s ease-in-out infinite; z-index: 1; }
-.fc-2 { left: 150px; top: 20px; width: 215px; transform: rotate(1deg); animation: floatB 5.5s ease-in-out infinite; z-index: 3; border-color: var(--gold-bright); }
-.fc-3 { right: 0; top: 90px; transform: rotate(7deg); animation: floatC 6.5s ease-in-out infinite; z-index: 2; }
+.fc-1 { left: 0; top: 96px; width: 158px; transform: rotate(-10deg); animation: floatA 6s ease-in-out infinite; z-index: 1; }
+.fc-2 { left: 118px; top: 18px; width: 178px; transform: rotate(-3deg); animation: floatB 5.5s ease-in-out infinite; z-index: 4; border-color: var(--gold-bright); }
+.fc-3 { left: 262px; top: 28px; width: 170px; transform: rotate(4deg); animation: floatC 6.5s ease-in-out infinite; z-index: 3; }
+.fc-4 { right: 0; top: 102px; width: 158px; transform: rotate(10deg); animation: floatD 6.2s ease-in-out infinite; z-index: 2; }
 
-@keyframes floatA { 0%,100% { transform: rotate(-7deg) translateY(0); } 50% { transform: rotate(-6deg) translateY(-10px); } }
-@keyframes floatB { 0%,100% { transform: rotate(1deg) translateY(0); } 50% { transform: rotate(0deg) translateY(-14px); } }
-@keyframes floatC { 0%,100% { transform: rotate(7deg) translateY(0); } 50% { transform: rotate(6deg) translateY(-9px); } }
+@keyframes floatA { 0%,100% { transform: rotate(-10deg) translateY(0); } 50% { transform: rotate(-8.5deg) translateY(-10px); } }
+@keyframes floatB { 0%,100% { transform: rotate(-3deg) translateY(0); } 50% { transform: rotate(-1.5deg) translateY(-14px); } }
+@keyframes floatC { 0%,100% { transform: rotate(4deg) translateY(0); } 50% { transform: rotate(2.5deg) translateY(-10px); } }
+@keyframes floatD { 0%,100% { transform: rotate(10deg) translateY(0); } 50% { transform: rotate(8.5deg) translateY(-9px); } }
 
 /* 하단 대형 메뉴 */
 .lobby-menu {

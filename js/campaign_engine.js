@@ -149,6 +149,7 @@
   }
 
   function startStage(idx) {
+    if (window.audio) window.audio.startBGM('battle');
     const st = run.ch.stages[idx];
     run.stageIdx = idx;
     run.mode = 'battle';
@@ -375,7 +376,12 @@
         if (run.enemyHp <= 0) {
           window.audio.playVictory();
           if (run.stageIdx < ch.stages.length - 1) startStage(run.stageIdx + 1);
-          else { run.mode = 'after'; run.afterIdx = 0; render(); }
+          else {
+            run.mode = 'after';
+            run.afterIdx = 0;
+            if (window.audio) window.audio.startBGM(`story_${ch.num}`);
+            render();
+          }
         } else if (run.allyHp <= 0) {
           window.audio.playWrong();
           api.toast('체력이 다했습니다! 이 단계부터 다시 시작합니다. (보상 손실 없음)');

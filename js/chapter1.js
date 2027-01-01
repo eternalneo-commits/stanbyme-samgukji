@@ -62,8 +62,8 @@
       title: '장면 1. 글자가 사라진 방문',
       bg: 'assets/bg_main.jpg',
       lines: [
-        { speaker: '해설', img: 'assets/gen_zhugeliang.jpg', badge: '장터', text: '황건적의 검은 부적 때문에 「지혜의 서」에서 글자가 사라졌습니다. 사람들은 방문도 읽지 못하고 셈도 하지 못합니다.' },
-        { speaker: '글방울 (책령)', img: 'assets/gen_zhugeliang.jpg', badge: '책령', text: '큰일이야! 글자가 또 도망갔어. 문제를 맞히면 글자가 되살아나고, 그 빛이 부적을 깨뜨릴 거야. 네가 도와줘!' }
+        { speaker: '해설', img: 'assets/npc_narrator.jpg', badge: '장터', text: '황건적의 검은 부적 때문에 「지혜의 서」에서 글자가 사라졌습니다. 사람들은 방문도 읽지 못하고 셈도 하지 못합니다.' },
+        { speaker: '글방울 (책령)', img: 'assets/npc_geulbangul.jpg', badge: '책령', text: '큰일이야! 글자가 또 도망갔어. 문제를 맞히면 글자가 되살아나고, 그 빛이 부적을 깨뜨릴 거야. 네가 도와줘!' }
       ],
       tutorialQuiz: {
         q: '[튜토리얼] 글자를 되살리세요! “백성을 괴롭히는 황건적을 막기 위해 스스로 모인 군대”는?',
@@ -81,7 +81,7 @@
       title: '장면 2. 주막의 긴 수염',
       bg: 'assets/bg_main.jpg',
       lines: [
-        { speaker: '해설', img: 'assets/gen_guanyu.jpg', badge: '주막', text: '장비가 유비와 서생을 주막으로 데려갑니다. 문이 열리며 긴 수염의 무사, 관우가 들어섭니다.' },
+        { speaker: '해설', img: 'assets/npc_narrator.jpg', badge: '주막', text: '장비가 유비와 서생을 주막으로 데려갑니다. 문이 열리며 긴 수염의 무사, 관우가 들어섭니다.' },
         { speaker: '관우', img: 'assets/gen_guanyu.jpg', badge: '묵직함', text: '주인장, 밥 한 그릇 빨리 주시오. 의용군에 가는 길이오.' },
         { speaker: '장비', img: 'assets/gen_zhangfei.jpg', badge: '도전', text: '오, 힘 좀 쓰게 생겼는데? 나랑 팔씨름 한판 합시다!' }
       ],
@@ -100,8 +100,8 @@
       title: '장면 3. 의용군의 살림',
       bg: 'assets/bg_main.jpg',
       lines: [
-        { speaker: '해설', img: 'assets/gen_liubei.jpg', badge: '탁현 광장', text: '장정들이 모였지만 말도 무기도 모자랍니다. 그때 상인 장세평이 말 50필을 끌고 나타납니다.' },
-        { speaker: '장세평', img: 'assets/gen_caocao.jpg', badge: '상인', text: '이 말을 드리면, 여러분은 무엇을 지키겠소?' }
+        { speaker: '해설', img: 'assets/npc_narrator.jpg', badge: '탁현 광장', text: '장정들이 모였지만 말도 무기도 모자랍니다. 그때 상인 장세평이 말 50필을 끌고 나타납니다.' },
+        { speaker: '장세평', img: 'assets/card_zhangshiping.jpg', badge: '상인', text: '이 말을 드리면, 여러분은 무엇을 지키겠소?' }
       ],
       choice: {
         id: 'ch1_merchant',
@@ -118,11 +118,11 @@
       title: '장면 4. 복숭아밭의 맹세',
       bg: 'assets/bg_main.jpg',
       lines: [
-        { speaker: '해설', img: 'assets/gen_liubei.jpg', badge: '복숭아밭', text: '장비의 집 뒤뜰. 따뜻한 바람을 타고 복숭아꽃이 눈처럼 흩날립니다.' },
+        { speaker: '해설', img: 'assets/npc_narrator.jpg', badge: '복숭아밭', text: '장비의 집 뒤뜰. 따뜻한 바람을 타고 복숭아꽃이 눈처럼 흩날립니다.' },
         { speaker: '유비', img: 'assets/gen_liubei.jpg', badge: '맹세', text: '성은 달라도 오늘부터 우리는 형제요.' },
         { speaker: '관우', img: 'assets/gen_guanyu.jpg', badge: '의리', text: '어려울 때 등을 돌리지 않겠소.' },
         { speaker: '장비', img: 'assets/gen_zhangfei.jpg', badge: '호탕함', text: '한날한시에 태어나진 못했어도, 끝까지 함께합시다!' },
-        { speaker: '글방울 (책령)', img: 'assets/gen_zhugeliang.jpg', badge: '인연 발동!', text: '지혜의 서가 빛나! 세 사람의 이름이 새겨지고 있어. 인연 「도원결의」 발동, 3인 파티가 열렸어!' }
+        { speaker: '글방울 (책령)', img: 'assets/npc_geulbangul.jpg', badge: '인연 발동!', text: '지혜의 서가 빛나! 세 사람의 이름이 새겨지고 있어. 인연 「도원결의」 발동, 3인 파티가 열렸어!' }
       ],
       unlockBond: true
     },
@@ -131,7 +131,7 @@
       title: '장면 5. 황건적이 온다',
       bg: 'assets/bg_battle.jpg',
       lines: [
-        { speaker: '정원지 (황건적)', img: 'assets/gen_lubu.jpg', badge: '거만함', text: '글도 못 읽는 것들이 감히 길을 막느냐! 검은 부적의 맛을 보여 주마!' }
+        { speaker: '정원지 (황건적)', img: 'assets/npc_yellow_turban.jpg', badge: '거만함', text: '글도 못 읽는 것들이 감히 길을 막느냐! 검은 부적의 맛을 보여 주마!' }
       ],
       choice: {
         id: 'ch1_tactic',
@@ -146,8 +146,8 @@
   ];
 
   const ENDING_LINES = [
-    { speaker: '해설', img: 'assets/gen_zhugeliang.jpg', badge: '빛의 귀환', text: '검은 부적이 재가 되어 흩어지고, 황금빛 책장 한 장이 하늘에서 내려옵니다.' },
-    { speaker: '글방울 (책령)', img: 'assets/gen_zhugeliang.jpg', badge: '기쁨', text: '첫 장을 찾았어! 그런데… 나머지 책장은 낙양 쪽으로 날아갔어.' },
+    { speaker: '해설', img: 'assets/npc_narrator.jpg', badge: '빛의 귀환', text: '검은 부적이 재가 되어 흩어지고, 황금빛 책장 한 장이 하늘에서 내려옵니다.' },
+    { speaker: '글방울 (책령)', img: 'assets/npc_geulbangul.jpg', badge: '기쁨', text: '첫 장을 찾았어! 그런데… 나머지 책장은 낙양 쪽으로 날아갔어.' },
     { speaker: '유비', img: 'assets/gen_liubei.jpg', badge: '다음 여정', text: '가세. 글을 잃은 이들이 거기에도 있을 테니. 다음 장 「호뢰관」에서 다시 만나자!' }
   ];
 
