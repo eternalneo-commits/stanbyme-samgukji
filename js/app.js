@@ -395,6 +395,11 @@
     const nextIdx = ordered.findIndex((r) => !state.conquered.includes(r.id));
     const nextRegion = nextIdx >= 0 ? ordered[nextIdx] : null;
 
+    const CURVED_LEGS = {
+      'changban->redcliff': (a, b) => `M ${a.x} ${a.y} Q ${(a.x + b.x) / 2 + 2} ${a.y - 9} ${b.x} ${b.y}`,
+      'redcliff->hanzhong': (a, b) => `M ${a.x} ${a.y} C 68 88, 36 86, ${b.x} ${b.y}`
+    };
+
     for (let i = 0; i < ordered.length - 1; i++) {
       const a = ordered[i];
       const b = ordered[i + 1];
@@ -402,27 +407,28 @@
       const bDone = state.conquered.includes(b.id);
       const isNextLeg = nextIdx === i + 1 || (nextIdx === 0 && i === 0);
 
-      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-      line.setAttribute('x1', a.x);
-      line.setAttribute('y1', a.y);
-      line.setAttribute('x2', b.x);
-      line.setAttribute('y2', b.y);
+      const key = `${a.id}->${b.id}`;
+      const d = CURVED_LEGS[key] ? CURVED_LEGS[key](a, b) : `M ${a.x} ${a.y} L ${b.x} ${b.y}`;
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      path.setAttribute('d', d);
+      path.setAttribute('fill', 'none');
+      path.setAttribute('stroke-linecap', 'round');
       if (aDone && bDone) {
-        line.setAttribute('stroke', '#2c8f73');
-        line.setAttribute('stroke-width', '0.95');
-        line.setAttribute('opacity', '0.95');
+        path.setAttribute('stroke', '#2c8f73');
+        path.setAttribute('stroke-width', '0.95');
+        path.setAttribute('opacity', '0.95');
       } else if (isNextLeg) {
-        line.setAttribute('stroke', '#f4d68c');
-        line.setAttribute('stroke-width', '1.15');
-        line.setAttribute('opacity', '1');
-        line.setAttribute('class', 'next-route-line');
+        path.setAttribute('stroke', '#f4d68c');
+        path.setAttribute('stroke-width', '1.15');
+        path.setAttribute('opacity', '1');
+        path.setAttribute('class', 'next-route-line');
       } else {
-        line.setAttribute('stroke', '#5e4422');
-        line.setAttribute('stroke-width', '0.6');
-        line.setAttribute('stroke-dasharray', '1.3 1.2');
-        line.setAttribute('opacity', '0.45');
+        path.setAttribute('stroke', '#5e4422');
+        path.setAttribute('stroke-width', '0.6');
+        path.setAttribute('stroke-dasharray', '1.3 1.2');
+        path.setAttribute('opacity', '0.48');
       }
-      svg.appendChild(line);
+      svg.appendChild(path);
     }
 
     ordered.forEach((r, idx) => {
