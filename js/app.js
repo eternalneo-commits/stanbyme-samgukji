@@ -8,7 +8,9 @@
  * ===================================================================== */
 
 (function () {
-  const SAVE_KEY = 'samgukji_wisdom_v2';
+  const LEGACY_SAVE_KEY = 'samgukji_wisdom_v2';
+  const PROFILES_KEY = 'samgukji_profiles_v3';
+  const MAX_USERS = 5;
   const DATA = window.GAME_DATA;
 
   const DIFF_LABELS = {
@@ -27,37 +29,76 @@
     nonsense: '논센스'
   };
 
-  const DEFAULT_STATE = {
-    view: 'lobby',
-    diff: 1,
-    cat: 'random',
-    artStyle: 'ink',
-    conquered: ['zhuoxian'],
-    unlockedGenerals: ['liubei', 'guanyu', 'zhangfei'],
-    activeGeneralId: 'guanyu',
-    wis: 0,
-    ben: 0,
-    storiesDone: [],
-    selectedRegionId: 'hulao'
-  };
+  function makeDefaultUserState(idx) {
+    return {
+      name: `플레이어 ${idx + 1}`,
+      view: 'lobby',
+      diff: 1,
+      cat: 'random',
+      artStyle: 'ink',
+      conquered: ['zhuoxian'],
+      unlockedGenerals: ['liubei', 'guanyu', 'zhangfei'],
+      activeGeneralId: 'guanyu',
+      wis: 0,
+      ben: 0,
+      storiesDone: [],
+      selectedRegionId: 'hulao'
+    };
+  }
 
-  let state = loadState();
+  const DEFAULT_STATE = makeDefaultUserState(0);
+
+  function loadStore() {
+    try {
+      const raw = localStorage.getItem(PROFILES_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        const users = Array.from({ length: MAX_USERS }, (_, i) => ({
+          ...makeDefaultUserState(i),
+          ...(parsed.users && parsed.users[i] ? parsed.users[i] : {})
+        }));
+        const activeUser = Math.min(MAX_USERS - 1, Math.max(0, Number(parsed.activeUser) || 0));
+        return { activeUser, users };
+      }
+      // 기존 단일 세이브 자동 이관
+      const legacyRaw = localStorage.getItem(LEGACY_SAVE_KEY);
+      const users = Array.from({ length: MAX_USERS }, (_, i) => makeDefaultUserState(i));
+      if (legacyRaw) {
+        users[0] = { ...users[0], ...JSON.parse(legacyRaw), name: '플레이어 1' };
+      }
+      return { activeUser: 0, users };
+    } catch {
+      return { activeUser: 0, users: Array.from({ length: MAX_USERS }, (_, i) => makeDefaultUserState(i)) };
+    }
+  }
+
+  let store = loadStore();
+  let state = store.users[store.activeUser];
   let usedQuizKeys = new Set(); // 세션 내 중복 방지
   let usedIdiomKeys = new Set(); // 사자성어 100선 3유형 중복 방지
   let idiomFilterLv = 0;
 
-  function loadState() {
+  function saveState() {
     try {
-      const raw = localStorage.getItem(SAVE_KEY);
-      if (!raw) return { ...DEFAULT_STATE };
-      return { ...DEFAULT_STATE, ...JSON.parse(raw) };
-    } catch {
-      return { ...DEFAULT_STATE };
-    }
+      store.users[store.activeUser] = state;
+      localStorage.setItem(PROFILES_KEY, JSON.stringify(store));
+    } catch {}
   }
 
-  function saveState() {
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch {}
+  function switchUser(slotIdx) {
+    saveState();
+    store.activeUser = slotIdx;
+    state = store.users[slotIdx];
+    usedQuizKeys.clear();
+    usedIdiomKeys.clear();
+    saveState();
+    applyArtStyle();
+    updateHUD();
+    renderUserSlots();
+    if (state.view === 'map') renderMap();
+    if (state.view === 'story') renderStoryView();
+    if (state.view === 'generals') renderGenerals();
+    toast(`👤 [${state.name}] 님으로 전환했습니다!`);
   }
 
   /* ---------- 아트 스타일 일괄 전환 ---------- */
@@ -270,6 +311,9 @@
   /* ---------- HUD & 뷰 전환 ---------- */
   function updateHUD() {
     const d = DIFF_LABELS[state.diff];
+    const uname = state.name || `플레이어 ${store.activeUser + 1}`;
+    if ($('lobby-user-name')) $('lobby-user-name').textContent = uname;
+    if ($('hud-user-name')) $('hud-user-name').textContent = uname;
     $('lobby-diff-label').textContent = d.name;
     $('lobby-cat-label').textContent = CAT_LABELS[state.cat];
     $('lobby-art-label').textContent = state.artStyle === 'webtoon' ? '웹툰·만화' : '수묵·금박';
@@ -651,19 +695,24 @@
   function startBattle({ mode, region = null }) {
     const ally = getGeneral(state.activeGeneralId);
     const isRegion = mode === 'region' && region;
+    const regionHpMap = { 1: 200, 2: 240, 3: 280, 4: 340 };
+    const enemyMaxHp = isRegion ? (regionHpMap[region.difficulty] || 220) : 160;
     battle = {
       mode,
       region,
       ally,
       enemyName: isRegion ? region.enemyName : '천하 도전자 여포',
       enemyImg: isRegion ? region.enemyImg : 'assets/gen_lubu.jpg',
-      allyHp: 100,
-      enemyHp: 100,
+      allyMaxHp: 120,
+      allyHp: 120,
+      enemyMaxHp,
+      enemyHp: enemyMaxHp,
+      bossEnraged: false,
       energy: 40, // 스킬 필살기 게이지 (0~100)
       shieldActive: false,
       shieldLeft: 2,
       hintsLeft: state.unlockedGenerals.includes('zhugeliang') ? 3 : 2,
-      healLeft: 1,
+      healLeft: 2,
       combo: 0,
       round: 0,
       phase: isRegion ? 'gate' : 'quiz',
@@ -680,12 +729,12 @@
     nextBattleStep();
   }
 
-  function updateUnitMood(el, moodEl, hp, isAlly, combo, shieldActive) {
+  function updateUnitMood(el, moodEl, hpPct, isAlly, combo, shieldActive) {
     el.classList.remove('state-powered', 'state-hurt', 'state-danger', 'state-ko');
-    if (hp <= 0) {
+    if (hpPct <= 0) {
       el.classList.add('state-ko');
       moodEl.textContent = '💫 쓰러짐!';
-    } else if (hp <= 30) {
+    } else if (hpPct <= 30) {
       el.classList.add('state-danger');
       moodEl.textContent = isAlly ? '💦 위기! 스킬 사용!' : '😰 빈틈 노출!';
     } else if (isAlly && shieldActive) {
@@ -694,7 +743,7 @@
     } else if (isAlly && combo >= 2) {
       el.classList.add('state-powered');
       moodEl.textContent = '🔥 기세 등등!';
-    } else if (hp <= 60) {
+    } else if (hpPct <= 60) {
       el.classList.add('state-hurt');
       moodEl.textContent = isAlly ? '💪 분발 중' : '😠 분노!';
     } else {
@@ -709,17 +758,20 @@
     $('enemy-img').src = imgPath(battle.enemyImg);
     $('enemy-name').textContent = battle.enemyName;
 
-    $('ally-hp-fill').style.width = `${Math.max(0, battle.allyHp)}%`;
-    $('enemy-hp-fill').style.width = `${Math.max(0, battle.enemyHp)}%`;
-    $('ally-hp-text').textContent = `${Math.max(0, Math.round(battle.allyHp))} / 100`;
-    $('enemy-hp-text').textContent = `${Math.max(0, Math.round(battle.enemyHp))} / 100`;
+    const allyPct = Math.max(0, (battle.allyHp / battle.allyMaxHp) * 100);
+    const enemyPct = Math.max(0, (battle.enemyHp / battle.enemyMaxHp) * 100);
+
+    $('ally-hp-fill').style.width = `${allyPct}%`;
+    $('enemy-hp-fill').style.width = `${enemyPct}%`;
+    $('ally-hp-text').textContent = `${Math.max(0, Math.round(battle.allyHp))} / ${battle.allyMaxHp}`;
+    $('enemy-hp-text').textContent = `${Math.max(0, Math.round(battle.enemyHp))} / ${battle.enemyMaxHp}`;
     $('energy-text').textContent = Math.round(battle.energy);
     $('energy-fill').style.width = `${Math.min(100, battle.energy)}%`;
 
     $('ally-shield-aura').classList.toggle('hidden', !battle.shieldActive);
 
-    updateUnitMood($('ally-card'), $('ally-mood'), battle.allyHp, true, battle.combo, battle.shieldActive);
-    updateUnitMood($('enemy-card'), $('enemy-mood'), battle.enemyHp, false, 0, false);
+    updateUnitMood($('ally-card'), $('ally-mood'), allyPct, true, battle.combo, battle.shieldActive);
+    updateUnitMood($('enemy-card'), $('enemy-mood'), enemyPct, false, 0, false);
 
     // SKILL 버튼 상태
     const ultBtn = $('btn-skill-ult');
@@ -736,7 +788,7 @@
     $('btn-skill-hint').disabled = battle.hintsLeft <= 0 || battle.locked || !battle.currentQ;
     $('sk-hint-count').textContent = `남음 ${battle.hintsLeft}회`;
 
-    $('btn-skill-heal').disabled = battle.healLeft <= 0 || battle.allyHp >= 100;
+    $('btn-skill-heal').disabled = battle.healLeft <= 0 || battle.allyHp >= battle.allyMaxHp;
     $('sk-heal-count').textContent = `남음 ${battle.healLeft}회`;
 
     const cb = $('combo-badge');
@@ -744,11 +796,20 @@
     else cb.classList.add('hidden');
 
     const stagePill = $('battle-stage-pill');
+    const siegeSteps = $('siege-steps');
     if (battle.mode === 'region') {
+      if (siegeSteps) siegeSteps.classList.remove('hidden');
       stagePill.textContent = battle.phase === 'gate'
         ? '1단계 · 성문 열기'
-        : (battle.phase === 'duel' ? '3단계 · 일기토(一騎討)' : '2단계 · 공성 퀴즈전');
+        : (battle.phase === 'duel' ? '3단계 · 일기토(一騎討)' : '2단계 · 성벽 공성전');
+      const order = { gate: 0, siege: 1, duel: 2 };
+      const curIdx = order[battle.phase] ?? 0;
+      qs('#siege-steps .s-step').forEach((sp, i) => {
+        sp.classList.toggle('done', i < curIdx);
+        sp.classList.toggle('active', i === curIdx);
+      });
     } else {
+      if (siegeSteps) siegeSteps.classList.add('hidden');
       stagePill.textContent = battle.phase === 'duel' ? '일기토(一騎討)!' : `배틀 · ${battle.round + 1}합`;
     }
 
@@ -817,9 +878,22 @@
     $('quiz-hint-text').classList.add('hidden');
 
     if (battle.mode === 'region') {
-      if (battle.round === 0) battle.phase = 'gate';
-      else if (battle.region.hasDuel && battle.enemyHp <= 48) battle.phase = 'duel';
-      else battle.phase = 'siege';
+      const ePct = (battle.enemyHp / battle.enemyMaxHp) * 100;
+      if (ePct > 72) {
+        battle.phase = 'gate';
+      } else if (ePct <= 36 && battle.region.hasDuel) {
+        battle.phase = 'duel';
+      } else if (ePct <= 36 && battle.round % 2 === 1) {
+        battle.phase = 'duel';
+      } else {
+        battle.phase = 'siege';
+        if (!battle.bossEnraged && ePct <= 58) {
+          battle.bossEnraged = true;
+          flashBanner('적장 분노!');
+          toast(`${battle.enemyName}이(가) 정예 수비대를 투입했습니다!`);
+          window.audio.gong();
+        }
+      }
     } else {
       battle.phase = (battle.round > 0 && battle.round % 2 === 1) ? 'duel' : 'quiz';
     }
@@ -856,7 +930,7 @@
 
   function showQuestion() {
     let q;
-    if (battle.mode === 'region' && battle.phase === 'gate') {
+    if (battle.mode === 'region' && battle.phase === 'gate' && battle.round === 0) {
       const gq = battle.region.gateQuestion;
       const indexed = gq.options.map((t, i) => ({ t, ok: i === gq.answer })).sort(() => Math.random() - 0.5);
       q = {
@@ -906,14 +980,14 @@
     if (ok) {
       window.audio.playCorrect();
       battle.combo += 1;
-      battle.energy = Math.min(100, battle.energy + (elapsed < 5 ? 35 : 25));
-      let dmg = 26 + (elapsed < 5 ? 8 : 0) + Math.min(12, battle.combo * 3);
+      battle.energy = Math.min(100, battle.energy + (elapsed < 5 ? 32 : 22));
+      let dmg = 22 + (elapsed < 5 ? 6 : 0) + Math.min(10, battle.combo * 2);
       if (battle.phase === 'duel') {
-        if (battle.duelOutcome === 'win') { dmg += 18; flashBanner('치명적 일격!'); }
-        else if (battle.duelOutcome === 'draw') { dmg += 8; flashBanner('강력한 반격!'); }
-        else { dmg = 18; flashBanner('기적의 방어!'); }
+        if (battle.duelOutcome === 'win') { dmg += 14; flashBanner('치명적 일격!'); }
+        else if (battle.duelOutcome === 'draw') { dmg += 6; flashBanner('강력한 반격!'); }
+        else { dmg = 14; flashBanner('기적의 방어!'); }
       } else if (battle.combo >= 3) flashBanner('천하무쌍!');
-      else if (battle.phase === 'gate') flashBanner('성문 돌파!');
+      else if (battle.phase === 'gate' && battle.round === 0) flashBanner('성문 공격!');
 
       battle.enemyHp = Math.max(0, battle.enemyHp - dmg);
       animateAttack('ally', dmg, 'slash');
@@ -1014,7 +1088,7 @@
     battle.energy = 0;
     window.audio.gong();
     showSkillCutin(battle.ally.img, battle.ally.name, battle.ally.skillName);
-    const dmg = 42;
+    const dmg = 45;
     setTimeout(() => {
       battle.enemyHp = Math.max(0, battle.enemyHp - dmg);
       animateAttack('ally', dmg, 'slash');
@@ -1046,9 +1120,9 @@
   };
 
   $('btn-skill-heal').onclick = () => {
-    if (!battle || battle.healLeft <= 0 || battle.allyHp >= 100) return;
+    if (!battle || battle.healLeft <= 0 || battle.allyHp >= battle.allyMaxHp) return;
     battle.healLeft -= 1;
-    const add = Math.min(35, 100 - battle.allyHp);
+    const add = Math.min(40, battle.allyMaxHp - battle.allyHp);
     battle.allyHp += add;
     window.audio.playCorrect();
     spawnFX('heal', 'ally', `+${add} HP`);
@@ -1147,13 +1221,50 @@
     };
   });
 
-  /* ---------- 설정 모달 ---------- */
+  /* ---------- 설정 모달 & 최대 5명 멀티 플레이어 ---------- */
+  function renderUserSlots() {
+    const box = $('user-slots');
+    if (!box) return;
+    box.innerHTML = '';
+    store.users.forEach((u, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `user-slot-btn focusable ${idx === store.activeUser ? 'active' : ''}`;
+      btn.innerHTML = `
+        <strong>${u.name || `플레이어 ${idx + 1}`}</strong>
+        <span>영토 ${u.conquered.length}/${DATA.regions.length} · 智${u.wis}</span>
+      `;
+      btn.onclick = () => {
+        window.audio.playClick();
+        switchUser(idx);
+      };
+      box.appendChild(btn);
+    });
+    if ($('input-user-name')) {
+      $('input-user-name').value = state.name || `플레이어 ${store.activeUser + 1}`;
+    }
+  }
+
   function openSettings() {
     window.audio.playClick();
+    renderUserSlots();
     qs('#diff-grid .pick-btn').forEach((b) => b.classList.toggle('active', Number(b.dataset.diff) === state.diff));
     qs('#cat-grid .pick-btn').forEach((b) => b.classList.toggle('active', b.dataset.cat === state.cat));
     qs('#art-grid .pick-btn').forEach((b) => b.classList.toggle('active', b.dataset.art === state.artStyle));
     $('modal-settings').classList.remove('hidden');
+  }
+
+  if ($('btn-rename-user')) {
+    $('btn-rename-user').onclick = () => {
+      const val = ($('input-user-name').value || '').trim();
+      if (!val) { toast('이름을 입력해 주세요!'); return; }
+      window.audio.playCorrect();
+      state.name = val.slice(0, 10);
+      saveState();
+      renderUserSlots();
+      updateHUD();
+      toast(`이름이 [${state.name}](으)로 저장되었습니다!`);
+    };
   }
 
   qs('#diff-grid .pick-btn').forEach((b) => {
@@ -1186,19 +1297,21 @@
     applyArtStyle();
     updateHUD();
     $('modal-settings').classList.add('hidden');
-    toast(`적용: ${DIFF_LABELS[state.diff].short} / ${CAT_LABELS[state.cat]} / ${state.artStyle === 'webtoon' ? '웹툰' : '수묵'}`);
+    toast(`적용: [${state.name}] ${DIFF_LABELS[state.diff].short} / ${CAT_LABELS[state.cat]} / ${state.artStyle === 'webtoon' ? '웹툰' : '수묵'}`);
   };
   $('btn-close-settings').onclick = () => $('modal-settings').classList.add('hidden');
   $('btn-reset-save').onclick = () => {
-    localStorage.removeItem(SAVE_KEY);
+    const keepName = state.name || `플레이어 ${store.activeUser + 1}`;
     usedQuizKeys.clear();
     usedIdiomKeys.clear();
-    state = { ...DEFAULT_STATE };
+    state = { ...makeDefaultUserState(store.activeUser), name: keepName };
+    store.users[store.activeUser] = state;
     saveState();
     applyArtStyle();
+    renderUserSlots();
     updateHUD();
     $('modal-settings').classList.add('hidden');
-    toast('진행도가 초기화되었습니다.');
+    toast(`[${keepName}] 진행도만 초기화되었습니다. (다른 플레이어 유지)`);
     showView('lobby');
   };
 
@@ -1206,6 +1319,7 @@
   $('btn-home').onclick = () => { window.audio.playClick(); handleBack(); };
   $('btn-settings').onclick = openSettings;
   $('btn-lobby-config').onclick = openSettings;
+  if ($('btn-lobby-user')) $('btn-lobby-user').onclick = openSettings;
   $('btn-sound').onclick = () => { window.audio.toggle(); updateHUD(); };
   $('btn-lobby-sound').onclick = () => { window.audio.toggle(); updateHUD(); };
   $('btn-close-gen').onclick = () => $('modal-general').classList.add('hidden');
