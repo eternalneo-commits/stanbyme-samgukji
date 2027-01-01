@@ -45,6 +45,8 @@
       gold: 0,
       stones: 0,
       inventory: [],
+      unlockedCards: [],
+      titles: [],
       choiceFlags: {},
       generals: {},
       wrongNote: [],
@@ -226,6 +228,11 @@
       openModal.classList.add('hidden');
       return;
     }
+    if (window.CampaignEngine && window.CampaignEngine.isOpen()) {
+      window.CampaignEngine.close();
+      showView('map');
+      return;
+    }
     if (window.Chapter1 && window.Chapter1.isOpen()) {
       window.Chapter1.close();
       showView('lobby');
@@ -329,7 +336,9 @@
     $('lobby-diff-label').textContent = d.name;
     $('lobby-cat-label').textContent = CAT_LABELS[state.cat];
     $('lobby-art-label').textContent = state.artStyle === 'webtoon' ? '웹툰·만화' : '수묵·금박';
-    $('lobby-gen-count').textContent = `${state.unlockedGenerals.length}/${DATA.generals.length} 합류 · 금화 ${state.gold || 0}`;
+    const totalCards = (window.COLLECTIBLE_CARDS || []).length;
+    const ownedCards = (state.unlockedCards || []).length;
+    $('lobby-gen-count').textContent = `${state.unlockedGenerals.length}/${DATA.generals.length} 합류 · 카드 ${ownedCards}/${totalCards}`;
     $('lobby-idiom-count').textContent = `사자성어 ${DATA.idioms.length}선 · 선택/오답`;
     $('hud-conquered').textContent = `${state.conquered.length}/${DATA.regions.length}`;
     $('hud-wis').textContent = state.wis;
@@ -343,7 +352,7 @@
     map: '모험 · 천하 대장정',
     story: '모험 · 이야기와 선택지',
     battle: '자유 배틀 · 일기토',
-    generals: '장수 · 파티 · 장비',
+    generals: '천하 인물전',
     idioms: '지혜의 서(書) · 도감과 기록'
   };
 
@@ -457,24 +466,28 @@
   function updateRegionPanel() {
     const r = getRegion(state.selectedRegionId);
     const owned = state.conquered.includes(r.id);
+    const ch = (window.CAMPAIGN_CHAPTERS || []).find((c) => c.regionId === r.id);
     const fTag = $('rp-faction');
     fTag.className = `faction-tag ${owned ? 'shu' : r.faction}`;
     fTag.textContent = owned ? '촉(蜀) · 점령 완료' : (r.faction === 'wei' ? '위(魏)' : r.faction === 'wu' ? '오(吳)' : '군웅');
-    $('rp-diff').textContent = '★'.repeat(r.difficulty) + '☆'.repeat(4 - r.difficulty);
-    $('rp-name').textContent = r.name;
+    $('rp-diff').innerHTML = `${'★'.repeat(r.difficulty)}${'☆'.repeat(4 - r.difficulty)}${ch ? `<span class="rp-reclv">권장 Lv.${ch.recLv}</span>` : ''}`;
+    $('rp-name').textContent = ch ? `${ch.num}. ${r.name}` : r.name;
     $('rp-idiom').textContent = r.idiom;
     $('rp-desc').textContent = r.desc;
     $('rp-enemy-img').src = imgPath(r.enemyImg);
     $('rp-enemy-name').textContent = r.enemyName;
-    $('rp-buff').textContent = owned ? '복습 방어전 가능 (보상+)' : r.buff;
+    const retryNote = ch && ch.reward && ch.reward.retryUnlock
+      ? `재도전 승리 시 특별 합류 해금!`
+      : '복습 방어전 가능 (EXP·금화+)';
+    $('rp-buff').textContent = owned ? retryNote : r.buff;
 
     const storyBtn = $('btn-region-story');
-    if (r.id === 'zhuoxian' && window.Chapter1) {
+    if (ch && window.CampaignEngine) {
       storyBtn.classList.remove('hidden');
-      storyBtn.textContent = '🍑 1장 도원결의 시작 (스토리→전투)';
+      storyBtn.textContent = `📖 ${ch.num}장 이야기 시작 (스토리→전투)`;
       storyBtn.onclick = () => {
         window.audio.playClick();
-        launchChapter1();
+        launchCampaignChapter(r.id);
       };
     } else if (r.storyId && DATA.stories.some((s) => s.id === r.storyId)) {
       storyBtn.classList.remove('hidden');
@@ -1168,7 +1181,9 @@
     updateBattleHUD();
   };
 
-  /* ---------- 5. 장수 · 파티 · 장비 ---------- */
+  /* ---------- 5. 천하 인물전 (동료 19명 · 인물 카드 20명) ---------- */
+  let heroTab = 'allies';
+
   function getGenProgress(gid) {
     const g = (state.generals && state.generals[gid]) || { lv: 1, exp: 0, rank: '의용병' };
     return g;
@@ -1176,8 +1191,12 @@
 
   function renderGenerals() {
     const grid = $('generals-grid');
+    const cardsGrid = $('cards-grid');
     grid.innerHTML = '';
+    if (cardsGrid) cardsGrid.innerHTML = '';
     const inv = Array.isArray(state.inventory) ? state.inventory : [];
+    const unlockedCards = Array.isArray(state.unlockedCards) ? state.unlockedCards : [];
+    const allCards = Array.isArray(window.COLLECTIBLE_CARDS) ? window.COLLECTIBLE_CARDS : [];
     const intro = document.querySelector('#view-generals .page-intro');
     if (intro) {
       let bar = intro.querySelector('.inv-pill-bar');
@@ -1187,18 +1206,63 @@
         intro.appendChild(bar);
       }
       bar.innerHTML = `
+        <span class="inv-pill">👥 동료 ${state.unlockedGenerals.length}/${DATA.generals.length}</span>
+        <span class="inv-pill">🃏 카드 ${unlockedCards.length}/${allCards.length}</span>
         <span class="inv-pill">💰 금화 ${state.gold || 0}</span>
         <span class="inv-pill">💎 제련석 ${state.stones || 0}</span>
         <span class="inv-pill">⚔️ 무(武) ${state.might || 0}</span>
         ${inv.map((t) => `<span class="inv-pill">🏺 ${t}</span>`).join('')}
       `;
     }
+
+    qs('#hero-tabs .story-tab').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.htab === heroTab);
+      if (!btn._bound) {
+        btn._bound = true;
+        btn.onclick = () => {
+          window.audio.playClick();
+          heroTab = btn.dataset.htab;
+          renderGenerals();
+        };
+      }
+    });
+
+    if (heroTab === 'cards' && cardsGrid) {
+      grid.classList.add('hidden');
+      cardsGrid.classList.remove('hidden');
+      const facClass = { '촉': 'shu', '위': 'wei', '오': 'wu', '군웅': 'other', '후한': 'han' };
+      allCards.forEach((c) => {
+        const owned = unlockedCards.includes(c.id);
+        const card = document.createElement('article');
+        card.className = `cc-card ${owned ? '' : 'locked'}`;
+        card.innerHTML = `
+          <div class="cc-top">
+            <span class="cc-faction ${facClass[c.faction] || 'other'}">${c.faction}</span>
+            <span class="cc-ch">${owned ? `✓ ${c.ch}장 획득` : `🔒 ${c.ch}장 클리어 시 오픈`}</span>
+          </div>
+          <div class="cc-name">${c.name}</div>
+          <p class="cc-intro">${owned ? c.intro : '해당 장을 처음 완료하면 인물 소개가 열립니다.'}</p>
+          <div class="cc-keyword">${owned ? `★ 키워드: ${c.keyword}` : '???'}</div>
+        `;
+        cardsGrid.appendChild(card);
+      });
+      return;
+    }
+
+    grid.classList.remove('hidden');
+    if (cardsGrid) cardsGrid.classList.add('hidden');
+
     DATA.generals.forEach((g) => {
       const unlocked = state.unlockedGenerals.includes(g.id);
       const isActive = state.activeGeneralId === g.id;
       const prog = getGenProgress(g.id);
       const card = document.createElement('button');
       card.className = `gen-card focusable ${unlocked ? '' : 'locked'} ${isActive ? 'active-gen' : ''}`;
+      const hint = g.retryOnly
+        ? `${g.unlockCh}장 재도전 승리 시 합류`
+        : (g.onStart
+          ? `${g.unlockCh}장 시작 시 합류`
+          : (g.unlockCh ? `${g.unlockCh}장 클리어 시 합류` : '해당 거점 점령 시 합류'));
       card.innerHTML = `
         ${isActive ? '<span class="active-ribbon">선봉 출진</span>' : ''}
         ${unlocked ? `<span class="gen-lv-pill">Lv.${prog.lv} · ${prog.rank}</span>` : ''}
@@ -1206,7 +1270,7 @@
         <div class="gen-card-body">
           <div class="gen-card-top"><strong>${g.name}</strong><span class="rarity-tag">${g.rarity}</span></div>
           <small>${g.factionLabel} · ${g.role}</small>
-          <small style="color:${unlocked ? '#f4d68c' : '#aaa'};margin-top:4px;">${unlocked ? g.skillName : '해당 거점 점령 시 합류'}</small>
+          <small style="color:${unlocked ? '#f4d68c' : '#aaa'};margin-top:4px;">${unlocked ? g.skillName : hint}</small>
         </div>
       `;
       card.onclick = () => { window.audio.playClick(); openGeneralModal(g, unlocked); };
@@ -1300,7 +1364,10 @@
         extra.innerHTML = `<div class="record-empty">아직 기록된 선택이 없습니다.<br /><strong>모험 · 천하 대장정 → 탁현 (1장 도원결의)</strong>을 플레이하면 여기에 새겨집니다!</div>`;
       } else {
         extra.innerHTML = keys.map((k) => {
-          const info = CHOICE_DESC[k] || { title: k, desc: '뒤의 장에서 다시 돌아올 선택입니다.' };
+          const label = window.CHOICE_LABELS && window.CHOICE_LABELS[k];
+          const info = label
+            ? { title: label.split(' (')[0], desc: label }
+            : (CHOICE_DESC[k] || { title: k, desc: '뒤의 장에서 다시 돌아올 선택입니다.' });
           return `<div class="record-card"><span class="rc-tag">기억됨</span><strong>${info.title}</strong><p>${info.desc}</p></div>`;
         }).join('');
       }
@@ -1445,20 +1512,33 @@
   $('btn-lobby-sound').onclick = () => { window.audio.toggle(); updateHUD(); };
   $('btn-close-gen').onclick = () => $('modal-general').classList.add('hidden');
 
-  function launchChapter1() {
-    if (!window.Chapter1) return;
-    window.Chapter1.open({
+  function launchCampaignChapter(regionId) {
+    if (!window.CampaignEngine) return;
+    window.CampaignEngine.openByRegionId(regionId, {
       imgPath,
       toast,
+      getState: () => state,
+      getGeneral,
       getPlayerName: () => state.name || `플레이어 ${store.activeUser + 1}`,
-      onEnterCh1: () => {
+      getWrongNote: () => (Array.isArray(state.wrongNote) ? state.wrongNote : []),
+      onChapterStart: (ch) => {
+        DATA.generals.forEach((g) => {
+          if (g.unlockCh === ch.num && g.onStart && !state.unlockedGenerals.includes(g.id)) {
+            state.unlockedGenerals.push(g.id);
+            saveState();
+            updateHUD();
+            toast(`🎉 신규 동료 [${g.name}]이(가) ${ch.num}장 시작과 함께 합류했습니다!`);
+          }
+        });
+      },
+      onEnterView: (ch) => {
         qs('.view').forEach((v) => v.classList.remove('active'));
         $('view-ch1').classList.add('active');
         $('top-hud').classList.remove('hidden');
-        $('hud-title').textContent = '제1장 · 도원결의 (RPG 시나리오)';
+        $('hud-title').textContent = ch.title;
         state.view = 'ch1';
-        resetParticles('petal');
-        window.audio.startBGM('lobby');
+        resetParticles(ch.num === 7 || ch.num === 9 ? 'ember' : 'petal');
+        window.audio.startBGM(ch.num >= 9 ? 'battle' : 'lobby');
       },
       goView: (v) => showView(v),
       addWrongNote: (q) => {
@@ -1468,27 +1548,83 @@
           saveState();
         }
       },
-      grantChapter1Reward: ({ leadExp, subExp, gold, stones, treasure, traits, choices, applyExp }) => {
+      grantChapterReward: ({ ch, isRetry, leadExp, subExp, traits, newChoiceIds, applyExp }) => {
         state.wis = (state.wis || 0) + (traits.wis || 0);
         state.ben = (state.ben || 0) + (traits.ben || 0);
         state.might = (state.might || 0) + (traits.might || 0);
-        state.gold = (state.gold || 0) + gold;
-        state.stones = (state.stones || 0) + stones;
         if (!Array.isArray(state.inventory)) state.inventory = [];
-        if (!state.inventory.includes(treasure)) state.inventory.push(treasure);
-        state.choiceFlags = { ...(state.choiceFlags || {}), ...choices };
-        ['liubei', 'guanyu', 'zhangfei'].forEach((id) => {
-          if (!state.unlockedGenerals.includes(id)) state.unlockedGenerals.push(id);
+        if (!Array.isArray(state.unlockedCards)) state.unlockedCards = [];
+        if (!state.choiceFlags) state.choiceFlags = {};
+
+        Object.keys(newChoiceIds || {}).forEach((id) => {
+          state.choiceFlags[id] = id;
         });
-        const lead = applyExp(state, 'guanyu', leadExp);
-        applyExp(state, 'liubei', subExp);
-        applyExp(state, 'zhangfei', subExp);
-        if (!state.storiesDone.includes('peach_garden')) state.storiesDone.push('peach_garden');
-        if (!state.conquered.includes('zhuoxian')) state.conquered.push('zhuoxian');
-        state.selectedRegionId = 'hulao';
+
+        const lootParts = [];
+        const rw = ch.reward || {};
+        let retryUnlocked = null;
+
+        if (!isRetry) {
+          if (rw.gold) { state.gold = (state.gold || 0) + rw.gold; lootParts.push(`금화 +${rw.gold}`); }
+          if (rw.stones) { state.stones = (state.stones || 0) + rw.stones; lootParts.push(`제련석 +${rw.stones}`); }
+          if (rw.treasure && !state.inventory.includes(rw.treasure)) {
+            state.inventory.push(rw.treasure);
+            lootParts.push(`보물 [${rw.treasure}]`);
+          }
+          (rw.unlock || []).forEach((gid) => {
+            if (!state.unlockedGenerals.includes(gid)) {
+              state.unlockedGenerals.push(gid);
+              const g = getGeneral(gid);
+              lootParts.push(`동료 [${g ? g.name : gid}] 합류`);
+            }
+          });
+        } else {
+          const retryGold = Math.round((rw.gold || 100) * 0.5);
+          state.gold = (state.gold || 0) + retryGold;
+          lootParts.push(`복습 금화 +${retryGold}`);
+          if (rw.retryUnlock && !state.unlockedGenerals.includes(rw.retryUnlock)) {
+            state.unlockedGenerals.push(rw.retryUnlock);
+            const g = getGeneral(rw.retryUnlock);
+            retryUnlocked = g ? g.name : rw.retryUnlock;
+          }
+          if (rw.retryTreasure && !state.inventory.includes(rw.retryTreasure)) {
+            state.inventory.push(rw.retryTreasure);
+            lootParts.push(`보물 [${rw.retryTreasure}]`);
+          }
+        }
+
+        const newCards = [];
+        (window.COLLECTIBLE_CARDS || []).forEach((c) => {
+          if (c.ch === ch.num && !state.unlockedCards.includes(c.id)) {
+            state.unlockedCards.push(c.id);
+            newCards.push(c);
+          }
+        });
+
+        if (ch.storyId && !state.storiesDone.includes(ch.storyId)) state.storiesDone.push(ch.storyId);
+        if (!state.conquered.includes(ch.regionId)) state.conquered.push(ch.regionId);
+
+        const leadId = state.activeGeneralId || 'guanyu';
+        const lead = applyExp(state, leadId, leadExp);
+        state.unlockedGenerals.forEach((gid) => {
+          if (gid !== leadId) applyExp(state, gid, subExp);
+        });
+
+        const ordered = [...DATA.regions].sort((a, b) => (a.order || 0) - (b.order || 0));
+        const nextRegion = ordered.find((x) => !state.conquered.includes(x.id));
+        if (nextRegion) state.selectedRegionId = nextRegion.id;
+
         saveState();
         updateHUD();
-        return { leadExp, subExp, lead };
+        return {
+          leadExp,
+          subExp,
+          lead,
+          lootText: lootParts.join(' · ') || '경험치 획득',
+          newCards,
+          retryUnlocked,
+          isFinale: Boolean(rw.isFinale)
+        };
       }
     });
   }
@@ -1498,7 +1634,7 @@
       window.audio.ensure();
       window.audio.playClick();
       const nav = btn.dataset.nav;
-      if (nav === 'ch1') launchChapter1();
+      if (nav === 'ch1') launchCampaignChapter('zhuoxian');
       else if (nav === 'quickbattle') startBattle({ mode: 'quick' });
       else showView(nav);
     };

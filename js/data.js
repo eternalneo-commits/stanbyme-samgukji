@@ -979,3 +979,15 @@ window.generateIdiomQuiz = function (diff, usedKeys) {
   };
 };
 
+// v4.0: 전체 시나리오 신규 동료 11명 병합 (기존 8명 + 신규 11명 = 19명)
+if (Array.isArray(window.EXTRA_GENERALS) && window.GAME_DATA && Array.isArray(window.GAME_DATA.generals)) {
+  const existingIds = new Set(window.GAME_DATA.generals.map((g) => g.id));
+  window.EXTRA_GENERALS.forEach((g) => {
+    if (!existingIds.has(g.id)) {
+      window.GAME_DATA.generals.push(g);
+      existingIds.add(g.id);
+    }
+  });
+}
+
+

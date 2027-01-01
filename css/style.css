@@ -2324,6 +2324,107 @@ body.theme-webtoon .float-card {
 .map-node .node-label { font-size: 12px; padding: 2px 8px; }
 .map-node .node-idiom { font-size: 10.5px; padding: 1px 6px; }
 
+/* ================= 천하 인물전 (동료 19명 / 인물 카드 20명) ================= */
+.hero-tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  padding-bottom: 28px;
+}
+.cc-card {
+  border-radius: 18px;
+  padding: 18px 20px;
+  background: linear-gradient(160deg, rgba(28, 38, 46, 0.96), rgba(18, 24, 30, 0.98));
+  border: 2px solid rgba(217, 178, 95, 0.52);
+  color: var(--hanji);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
+  position: relative;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+.cc-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--gold-bright);
+}
+.cc-card.locked {
+  filter: grayscale(1) brightness(0.72);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+.cc-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.cc-faction {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 900;
+  background: var(--gold);
+  color: #1a1308;
+}
+.cc-faction.shu { background: #2c8f73; color: #fff; }
+.cc-faction.wei { background: #3f5c9a; color: #fff; }
+.cc-faction.wu { background: #c44536; color: #fff; }
+.cc-faction.other { background: #8f6b2f; color: #fff; }
+.cc-faction.han { background: #7f5a83; color: #fff; }
+.cc-ch {
+  font-size: 12px;
+  font-weight: 800;
+  color: rgba(244, 214, 140, 0.9);
+}
+.cc-name {
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 900;
+  color: #fff;
+}
+.cc-intro {
+  font-size: 14px;
+  line-height: 1.5;
+  color: rgba(247, 241, 227, 0.86);
+  flex: 1;
+}
+.cc-keyword {
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(217, 178, 95, 0.14);
+  border: 1px dashed rgba(217, 178, 95, 0.45);
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--gold-bright);
+}
+.cc-card.locked .cc-keyword {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: rgba(255, 255, 255, 0.65);
+}
+.rp-reclv {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(244, 214, 140, 0.2);
+  border: 1px solid rgba(244, 214, 140, 0.55);
+  color: var(--gold-bright);
+  font-size: 12px;
+  font-weight: 800;
+}
+@media (max-width: 1120px) {
+  .cards-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+
 
 
 
