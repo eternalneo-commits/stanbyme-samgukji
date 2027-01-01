@@ -2400,6 +2400,10 @@ body.theme-webtoon .float-card {
 .cc-card.locked .cc-portrait {
   border-color: rgba(255, 255, 255, 0.16);
 }
+.rarity-tag.card-tag {
+  background: rgba(44, 143, 115, 0.9);
+  color: #fff;
+}
 .cc-intro {
   font-size: 14px;
   line-height: 1.5;

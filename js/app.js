@@ -338,7 +338,7 @@
     $('lobby-art-label').textContent = state.artStyle === 'webtoon' ? '웹툰·만화' : '수묵·금박';
     const totalCards = (window.COLLECTIBLE_CARDS || []).length;
     const ownedCards = (state.unlockedCards || []).length;
-    $('lobby-gen-count').textContent = `${state.unlockedGenerals.length}/${DATA.generals.length} 합류 · 카드 ${ownedCards}/${totalCards}`;
+    $('lobby-gen-count').textContent = `${state.unlockedGenerals.length + ownedCards}/${DATA.generals.length + totalCards} 인물 합류`;
     $('lobby-idiom-count').textContent = `사자성어 ${DATA.idioms.length}선 · 선택/오답`;
     $('hud-conquered').textContent = `${state.conquered.length}/${DATA.regions.length}`;
     $('hud-wis').textContent = state.wis;
@@ -1184,22 +1184,40 @@
     updateBattleHUD();
   };
 
-  /* ---------- 5. 천하 인물전 (동료 19명 · 인물 카드 20명) ---------- */
-  let heroTab = 'allies';
-
+  /* ---------- 5. 천하 인물전 (동료 19명 + 인물 카드 23명 = 42명 통합) ---------- */
   function getGenProgress(gid) {
     const g = (state.generals && state.generals[gid]) || { lv: 1, exp: 0, rank: '의용병' };
     return g;
   }
 
+  function openCardModal(c, owned) {
+    const facMap = { '촉': 'shu', '위': 'wei', '오': 'wu', '군웅': 'other', '후한': 'other' };
+    $('mg-title').textContent = `${c.name} · 인물 카드 (${c.ch}장)`;
+    $('mg-img').src = imgPath(c.img || 'assets/gen_liubei.jpg');
+    const fEl = $('mg-faction');
+    fEl.className = `faction-tag ${facMap[c.faction] || 'other'}`;
+    fEl.textContent = c.faction;
+    $('mg-rarity').textContent = '인물';
+    $('mg-synergy').textContent = `${c.ch}장 등장`;
+    $('mg-quote').textContent = owned ? `“${c.keyword}”` : '“해당 장을 처음 완료하면 열립니다.”';
+    $('mg-lore').textContent = owned ? c.intro : `${c.ch}장 이야기를 처음 완료하면 이 인물의 소개와 키워드가 기록됩니다.`;
+    $('mg-skill-name').textContent = owned ? `기억 키워드: ${c.keyword}` : '미해금 인물 카드';
+    $('mg-skill-desc').textContent = owned ? '이야기 속에서 만나는 소중한 인연입니다.' : `${c.ch}장 클리어 시 오픈됩니다.`;
+    $('mg-stats').innerHTML = '';
+    const btn = $('btn-select-active-gen');
+    btn.disabled = true;
+    btn.textContent = owned ? '수집 완료 인물 카드' : `${c.ch}장 클리어 시 오픈`;
+    $('modal-general').classList.remove('hidden');
+  }
+
   function renderGenerals() {
     const grid = $('generals-grid');
-    const cardsGrid = $('cards-grid');
     grid.innerHTML = '';
-    if (cardsGrid) cardsGrid.innerHTML = '';
     const inv = Array.isArray(state.inventory) ? state.inventory : [];
     const unlockedCards = Array.isArray(state.unlockedCards) ? state.unlockedCards : [];
     const allCards = Array.isArray(window.COLLECTIBLE_CARDS) ? window.COLLECTIBLE_CARDS : [];
+    const totalOwned = state.unlockedGenerals.length + unlockedCards.length;
+    const totalCount = DATA.generals.length + allCards.length;
     const intro = document.querySelector('#view-generals .page-intro');
     if (intro) {
       let bar = intro.querySelector('.inv-pill-bar');
@@ -1209,8 +1227,7 @@
         intro.appendChild(bar);
       }
       bar.innerHTML = `
-        <span class="inv-pill">👥 동료 ${state.unlockedGenerals.length}/${DATA.generals.length}</span>
-        <span class="inv-pill">🃏 카드 ${unlockedCards.length}/${allCards.length}</span>
+        <span class="inv-pill">👥 전체 ${totalOwned}/${totalCount}</span>
         <span class="inv-pill">💰 금화 ${state.gold || 0}</span>
         <span class="inv-pill">💎 제련석 ${state.stones || 0}</span>
         <span class="inv-pill">⚔️ 무(武) ${state.might || 0}</span>
@@ -1218,44 +1235,7 @@
       `;
     }
 
-    qs('#hero-tabs .story-tab').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.htab === heroTab);
-      if (!btn._bound) {
-        btn._bound = true;
-        btn.onclick = () => {
-          window.audio.playClick();
-          heroTab = btn.dataset.htab;
-          renderGenerals();
-        };
-      }
-    });
-
-    if (heroTab === 'cards' && cardsGrid) {
-      grid.classList.add('hidden');
-      cardsGrid.classList.remove('hidden');
-      const facClass = { '촉': 'shu', '위': 'wei', '오': 'wu', '군웅': 'other', '후한': 'han' };
-      allCards.forEach((c) => {
-        const owned = unlockedCards.includes(c.id);
-        const card = document.createElement('article');
-        card.className = `cc-card ${owned ? '' : 'locked'}`;
-        card.innerHTML = `
-          <div class="cc-top">
-            <span class="cc-faction ${facClass[c.faction] || 'other'}">${c.faction}</span>
-            <span class="cc-ch">${owned ? `✓ ${c.ch}장 획득` : `🔒 ${c.ch}장 클리어 시 오픈`}</span>
-          </div>
-          ${c.img ? `<img class="cc-portrait" src="${imgPath(c.img)}" alt="${c.name}" loading="lazy" />` : ''}
-          <div class="cc-name">${c.name}</div>
-          <p class="cc-intro">${owned ? c.intro : '해당 장을 처음 완료하면 인물 소개가 열립니다.'}</p>
-          <div class="cc-keyword">${owned ? `★ 키워드: ${c.keyword}` : '???'}</div>
-        `;
-        cardsGrid.appendChild(card);
-      });
-      return;
-    }
-
-    grid.classList.remove('hidden');
-    if (cardsGrid) cardsGrid.classList.add('hidden');
-
+    // 동료(출진 가능) 19명
     DATA.generals.forEach((g) => {
       const unlocked = state.unlockedGenerals.includes(g.id);
       const isActive = state.activeGeneralId === g.id;
@@ -1270,7 +1250,7 @@
       card.innerHTML = `
         ${isActive ? '<span class="active-ribbon">선봉 출진</span>' : ''}
         ${unlocked ? `<span class="gen-lv-pill">Lv.${prog.lv} · ${prog.rank}</span>` : ''}
-        <img src="${imgPath(g.img)}" alt="${g.name}" />
+        <img src="${imgPath(g.img)}" alt="${g.name}" loading="lazy" />
         <div class="gen-card-body">
           <div class="gen-card-top"><strong>${g.name}</strong><span class="rarity-tag">${g.rarity}</span></div>
           <small>${g.factionLabel} · ${g.role}</small>
@@ -1278,6 +1258,24 @@
         </div>
       `;
       card.onclick = () => { window.audio.playClick(); openGeneralModal(g, unlocked); };
+      grid.appendChild(card);
+    });
+
+    // 인물 카드(수집형) 23명 — 같은 그리드에 통합 표시
+    allCards.forEach((c) => {
+      const owned = unlockedCards.includes(c.id);
+      const card = document.createElement('button');
+      card.className = `gen-card focusable ${owned ? '' : 'locked'}`;
+      card.innerHTML = `
+        ${owned ? `<span class="gen-lv-pill">✓ ${c.ch}장</span>` : ''}
+        ${c.img ? `<img src="${imgPath(c.img)}" alt="${c.name}" loading="lazy" />` : ''}
+        <div class="gen-card-body">
+          <div class="gen-card-top"><strong>${c.name}</strong><span class="rarity-tag card-tag">인물</span></div>
+          <small>${c.faction} · ${owned ? c.keyword : `${c.ch}장 등장`}</small>
+          <small style="color:${owned ? '#f4d68c' : '#aaa'};margin-top:4px;">${owned ? c.intro : `🔒 ${c.ch}장 클리어 시 오픈`}</small>
+        </div>
+      `;
+      card.onclick = () => { window.audio.playClick(); openCardModal(c, owned); };
       grid.appendChild(card);
     });
   }

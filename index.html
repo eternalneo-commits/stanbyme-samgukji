@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600;700;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css?v=4.1" />
+  <link rel="stylesheet" href="css/style.css?v=4.2" />
 </head>
 <body>
   <!-- 전역 배경 파티클 캔버스 (복숭아꽃잎 / 적벽 불씨) -->
@@ -104,7 +104,7 @@
           <div class="mc-icon">🛡️</div>
           <div class="mc-text">
             <strong>영웅 · 파티 · 장비</strong>
-            <span id="lobby-gen-count">3/19 합류 · 카드 0/23</span>
+            <span id="lobby-gen-count">3/42 인물 합류</span>
           </div>
         </button>
         <button class="menu-card focusable" data-nav="idioms">
@@ -343,19 +343,14 @@
     </div>
   </section>
 
-  <!-- ================= 5. 천하 인물전 (동료 19명 · 인물 카드 20명) ================= -->
+  <!-- ================= 5. 천하 인물전 (총 42명 통합) ================= -->
   <section id="view-generals" class="view">
     <div class="scroll-page">
       <div class="page-intro">
         <h2>천하 인물전</h2>
-        <p>거점을 점령하거나 이야기를 진행하면 새로운 인물이 합류합니다.</p>
-      </div>
-      <div id="hero-tabs" class="hero-tabs">
-        <button class="story-tab active focusable" data-htab="allies">⚔️ 동료 19명</button>
-        <button class="story-tab focusable" data-htab="cards">🃏 인물 카드 23명</button>
+        <p>거점을 점령하거나 이야기를 진행하면 새로운 인물이 합류합니다. (동료 · 인물 카드 통합 42명)</p>
       </div>
       <div id="generals-grid" class="generals-grid"></div>
-      <div id="cards-grid" class="cards-grid hidden"></div>
     </div>
   </section>
 
@@ -484,12 +479,12 @@
 
   <div id="toast" class="toast hidden"></div>
 
-  <script src="js/idioms_100.js?v=4.1"></script>
-  <script src="js/stories_ext.js?v=4.1"></script>
-  <script src="js/campaign_data.js?v=4.1"></script>
-  <script src="js/campaign_engine.js?v=4.1"></script>
-  <script src="js/data.js?v=4.1"></script>
-  <script src="js/audio.js?v=4.1"></script>
-  <script src="js/app.js?v=4.1"></script>
+  <script src="js/idioms_100.js?v=4.2"></script>
+  <script src="js/stories_ext.js?v=4.2"></script>
+  <script src="js/campaign_data.js?v=4.2"></script>
+  <script src="js/campaign_engine.js?v=4.2"></script>
+  <script src="js/data.js?v=4.2"></script>
+  <script src="js/audio.js?v=4.2"></script>
+  <script src="js/app.js?v=4.2"></script>
 </body>
 </html>
