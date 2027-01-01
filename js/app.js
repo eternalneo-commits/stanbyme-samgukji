@@ -1689,11 +1689,17 @@
     if (state.view !== 'lobby') handleBack();
   });
 
-  document.addEventListener('pointerdown', function unlockAudio() {
-    window.audio.ensure();
-    if (!window.audio.bgmPlaying) window.audio.startBGM(window.audio.bgmMode || 'lobby');
-    document.removeEventListener('pointerdown', unlockAudio);
-  }, { once: true });
+  function unlockAudio() {
+    window.audio.unlock();
+    if (window.audio.ctx && window.audio.ctx.state === 'running') {
+      ['pointerdown', 'touchstart', 'click', 'keydown'].forEach((ev) => {
+        document.removeEventListener(ev, unlockAudio, true);
+      });
+    }
+  }
+  ['pointerdown', 'touchstart', 'click', 'keydown'].forEach((ev) => {
+    document.addEventListener(ev, unlockAudio, true);
+  });
 
   applyArtStyle();
   updateHUD();

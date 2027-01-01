@@ -8,7 +8,8 @@ class OrientalAudio {
     this.enabled = true;
     this.bgmPlaying = false;
     this.bgmTimer = null;
-    this.bgmMode = 'lobby'; // 'lobby' | 'battle'
+    this.bgmMode = 'lobby';
+    this.currentTrack = null;
     this.step = 0;
   }
 
@@ -23,6 +24,34 @@ class OrientalAudio {
       this.ctx.resume().catch(() => {});
     }
     return this.ctx;
+  }
+
+  unlock() {
+    if (!this.enabled) return;
+    const ctx = this.ensure();
+    if (!ctx) return;
+    const kick = () => {
+      try {
+        // Silent 1-sample buffer unlock for webOS / iOS / Safari
+        const buf = ctx.createBuffer(1, 1, 22050);
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.connect(ctx.destination);
+        src.start(0);
+      } catch {}
+      if (this.enabled && !this.bgmPlaying) {
+        this.startBGM(this.bgmMode || 'lobby');
+      } else if (this.enabled && this.bgmPlaying && this.currentTrack && ctx.state === 'running' && this.step === 0) {
+        const n = this.currentTrack.notes[0];
+        this.currentTrack.play(n, 0);
+        this.step = 1;
+      }
+    };
+    if (ctx.state === 'running') {
+      kick();
+    } else {
+      ctx.resume().then(kick).catch(() => {});
+    }
   }
 
   toggle() {
@@ -328,6 +357,13 @@ class OrientalAudio {
       };
     }
     if (!track) track = TRACKS.lobby;
+    this.currentTrack = track;
+
+    const ctx = this.ensure();
+    if (ctx && ctx.state === 'running') {
+      track.play(track.notes[0], 0);
+      this.step = 1;
+    }
 
     this.bgmTimer = setInterval(() => {
       if (!this.enabled || !this.bgmPlaying || !this.ctx || this.ctx.state !== 'running') return;
