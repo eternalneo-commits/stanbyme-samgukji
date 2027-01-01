@@ -36,7 +36,7 @@
       diff: 1,
       cat: 'random',
       artStyle: 'ink',
-      conquered: ['zhuoxian'],
+      conquered: [],
       unlockedGenerals: ['liubei', 'guanyu', 'zhangfei'],
       activeGeneralId: 'guanyu',
       wis: 0,
@@ -49,7 +49,7 @@
       generals: {},
       wrongNote: [],
       storiesDone: [],
-      selectedRegionId: 'hulao'
+      selectedRegionId: 'zhuoxian'
     };
   }
 
@@ -372,7 +372,11 @@
       try { history.pushState({ view: name }, ''); } catch {}
     }
 
-    if (name === 'map') renderMap();
+    if (name === 'map') {
+      const ch1Done = state.storiesDone.includes('peach_garden') || Object.keys(state.choiceFlags || {}).length > 0;
+      if (!ch1Done && state.selectedRegionId === 'hulao') state.selectedRegionId = 'zhuoxian';
+      renderMap();
+    }
     if (name === 'story') renderStoryView();
     if (name === 'generals') renderGenerals();
     if (name === 'idioms') renderIdioms();
@@ -1466,6 +1470,8 @@
         applyExp(state, 'liubei', subExp);
         applyExp(state, 'zhangfei', subExp);
         if (!state.storiesDone.includes('peach_garden')) state.storiesDone.push('peach_garden');
+        if (!state.conquered.includes('zhuoxian')) state.conquered.push('zhuoxian');
+        state.selectedRegionId = 'hulao';
         saveState();
         updateHUD();
         return { leadExp, subExp, lead };
