@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>삼국지: 지혜의 서(書)</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c24234'/%3E%3Ctext x='50%25' y='54%25' font-size='36' text-anchor='middle' dominant-baseline='middle' fill='%23fff6e8' font-family='serif' font-weight='bold'%3E%E6%9B%B8%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -14,18 +15,18 @@
   <!-- 전역 배경 파티클 캔버스 (복숭아꽃잎 / 적벽 불씨) -->
   <canvas id="particle-canvas"></canvas>
 
-  <!-- 상단 고정 HUD (로비 외 화면에서 간결 표시) -->
+  <!-- 상단 고정 HUD (로비 외 화면에서 표시) -->
   <header id="top-hud" class="top-hud hidden">
-    <button id="btn-home" class="hud-btn focusable" title="메인으로">
+    <button id="btn-home" class="hud-btn focusable" title="뒤로가기 / 메인">
       <span class="seal-mini">書</span>
-      <span>메인</span>
+      <span>뒤로가기</span>
     </button>
     <div id="hud-title" class="hud-title">천하 영토 쟁탈전</div>
     <div class="hud-stats">
       <div class="stat-pill"><span class="dot dot-jade"></span>점령 <strong id="hud-conquered">1/8</strong></div>
       <div class="stat-pill"><span class="dot dot-gold"></span>지(智) <strong id="hud-wis">0</strong></div>
       <div class="stat-pill"><span class="dot dot-crimson"></span>인(仁) <strong id="hud-ben">0</strong></div>
-      <button id="btn-settings" class="hud-icon-btn focusable" title="퀴즈·난이도 설정">⚙️</button>
+      <button id="btn-settings" class="hud-icon-btn focusable" title="퀴즈·난이도·화풍 설정">⚙️</button>
       <button id="btn-sound" class="hud-icon-btn focusable" title="소리 켜기/끄기">🔊</button>
     </div>
   </header>
@@ -47,11 +48,10 @@
             <span class="title-sub">지혜의 서(書)</span>
           </h1>
           <p class="lobby-desc">
-            만화로 역사를 만나고, <strong>사자성어·어휘로 천하를 쟁탈</strong>하며,<br />
-            <strong>‘내가 제갈량이라면?’</strong> 선택과 <strong>일기토</strong>로 감동의 영웅이 되세요.
+            만화로 역사를 만나고, <strong>사자성어 100선으로 천하를 쟁탈</strong>하며,<br />
+            <strong>‘내가 제갈량이라면?’</strong> 선택과 <strong>스킬·일기토 배틀</strong>로 영웅이 되세요.
           </p>
 
-          <!-- 빠른 난이도 & 퀴즈 표시 바 -->
           <div class="lobby-config-bar">
             <button id="btn-lobby-config" class="config-pill focusable">
               <span>난이도:</span> <strong id="lobby-diff-label">초급 · 어린이</strong>
@@ -65,7 +65,6 @@
           </div>
         </div>
 
-        <!-- 우측 부유하는 영웅 3인 카드 -->
         <div class="lobby-hero-cards" aria-hidden="true">
           <div class="float-card fc-1">
             <img src="assets/gen_guanyu.jpg" alt="관우" />
@@ -82,7 +81,6 @@
         </div>
       </div>
 
-      <!-- 하단 대형 메뉴 버튼 (스탠바이미 터치/리모컨 최적화) -->
       <nav class="lobby-menu">
         <button class="menu-card primary focusable" data-nav="map">
           <div class="mc-icon">🗺️</div>
@@ -95,14 +93,14 @@
           <div class="mc-icon">📜</div>
           <div class="mc-text">
             <strong>내가 제갈량이라면?</strong>
-            <span>독해 · 논리 선택 스토리</span>
+            <span>긴 서사 · 8편 다중 분기</span>
           </div>
         </button>
         <button class="menu-card focusable" data-nav="quickbattle">
           <div class="mc-icon">⚔️</div>
           <div class="mc-text">
-            <strong>퀴즈 · 일기토 도전</strong>
-            <span>수학·영단어·상식·넌센스</span>
+            <strong>스킬 · 일기토 배틀</strong>
+            <span>중복 없는 퀴즈 대결</span>
           </div>
         </button>
         <button class="menu-card focusable" data-nav="generals">
@@ -116,7 +114,7 @@
           <div class="mc-icon">📖</div>
           <div class="mc-text">
             <strong>사자성어 도감</strong>
-            <span id="lobby-idiom-count">12종 수록</span>
+            <span id="lobby-idiom-count">100종 수록</span>
           </div>
         </button>
       </nav>
@@ -132,7 +130,6 @@
         <div id="map-nodes" class="map-nodes"></div>
       </div>
 
-      <!-- 우측 선택된 거점 상세 패널 -->
       <aside id="region-panel" class="region-panel">
         <div class="panel-header">
           <span id="rp-faction" class="faction-tag">촉(蜀)</span>
@@ -143,7 +140,7 @@
           <span class="rp-idiom-label">핵심 고사성어</span>
           <strong id="rp-idiom">도원결의(桃園結義)</strong>
         </div>
-        <p id="rp-desc" class="rp-desc">복숭아꽃이 핀 정원에서 세 영웅이 의형제를 맺은 출발점입니다.</p>
+        <p id="rp-desc" class="rp-desc"></p>
         <div class="rp-enemy">
           <img id="rp-enemy-img" src="assets/gen_lubu.jpg" alt="수비장" />
           <div>
@@ -166,10 +163,8 @@
     <div class="story-overlay"></div>
 
     <div class="story-layout">
-      <!-- 상단 스토리 선택 탭 -->
       <div id="story-tabs" class="story-tabs"></div>
 
-      <!-- 메인 만화/대화 무대 -->
       <div class="story-stage">
         <div class="story-portrait-wrap">
           <img id="story-portrait" src="assets/gen_liubei.jpg" alt="장수" class="story-portrait" />
@@ -180,18 +175,13 @@
           <div class="story-meta">
             <span id="story-chapter" class="story-chapter">제1장</span>
             <span id="story-idiom" class="story-idiom-pill">도원결의</span>
-            <button id="btn-story-speak" class="tts-mini-btn focusable" title="대사 읽어주기">🔊 듣기</button>
           </div>
           <h2 id="story-speaker" class="story-speaker">유비</h2>
-          <p id="story-text" class="story-text">대사가 여기에 표시됩니다.</p>
+          <p id="story-text" class="story-text"></p>
 
-          <!-- 역사 한 스푼 -->
           <div id="story-history-tip" class="history-tip hidden"></div>
-
-          <!-- 독해 체크 + 전략 선택지 영역 -->
           <div id="story-challenge" class="story-challenge hidden"></div>
 
-          <!-- 하단 진행 버튼 -->
           <div class="story-controls">
             <button id="btn-story-prev" class="action-btn ghost focusable">이전 컷</button>
             <div id="story-dots" class="story-dots"></div>
@@ -202,103 +192,147 @@
     </div>
   </section>
 
-  <!-- ================= 4. 퀴즈 배틀 & 일기토 뷰 ================= -->
+  <!-- ================= 4. 진짜 게임형 퀴즈 배틀 & 스킬 · 일기토 뷰 ================= -->
   <section id="view-battle" class="view">
     <div class="battle-bg"></div>
     <div class="battle-overlay"></div>
 
-    <div class="battle-layout">
-      <!-- 상단 전장: 아군 vs 적군 대치 -->
-      <div class="battle-arena">
-        <!-- 아군 -->
-        <div id="ally-card" class="fighter-card ally">
-          <div class="fighter-img-wrap">
-            <img id="ally-img" src="assets/gen_guanyu.jpg" alt="아군" />
-            <span class="fighter-badge">아군</span>
-          </div>
-          <div class="fighter-info">
-            <div class="fighter-name-row">
-              <strong id="ally-name">관우</strong>
-              <span id="combo-badge" class="combo-badge hidden">0 콤보!</span>
+    <div class="battle-main-grid">
+      <!-- 좌측/메인: 애니메이션 전장 무대 + 하단 퀴즈 카드 -->
+      <div class="battle-layout">
+        <!-- 실제 영웅들이 겨루는 애니메이션 아레나 -->
+        <div id="battle-arena" class="battle-arena live-stage">
+          <!-- FX 이펙트 레이어 (검기 / 불꽃 / 방패 / 번개 / 데미지 팝업) -->
+          <div id="fx-layer" class="fx-layer"></div>
+
+          <!-- 아군 영웅 -->
+          <div id="ally-card" class="hero-stage-unit ally idle-breathe">
+            <div class="unit-status-pill" id="ally-mood">✨ 기세 양호</div>
+            <div class="unit-avatar-wrap">
+              <div class="shield-aura hidden" id="ally-shield-aura"></div>
+              <img id="ally-img" src="assets/gen_guanyu.jpg" alt="아군" class="unit-avatar" />
+              <div class="unit-shadow"></div>
             </div>
-            <div class="hp-bar"><div id="ally-hp-fill" class="hp-fill ally-fill" style="width:100%"></div></div>
-            <div class="hp-text"><span id="ally-hp-text">100 / 100</span> · 사기 <strong id="morale-text">50</strong>%</div>
-          </div>
-        </div>
-
-        <!-- 중앙 전황 표시 -->
-        <div class="battle-center-hud">
-          <div id="battle-stage-pill" class="stage-pill">1단계 · 성문 열기</div>
-          <div id="battle-vs" class="vs-emblem">VS</div>
-          <div id="battle-timer-wrap" class="timer-wrap">
-            <div id="battle-timer-fill" class="timer-fill" style="width:100%"></div>
-          </div>
-          <div id="battle-timer-num" class="timer-num">20초</div>
-        </div>
-
-        <!-- 적군 -->
-        <div id="enemy-card" class="fighter-card enemy">
-          <div class="fighter-info align-right">
-            <div class="fighter-name-row right">
-              <strong id="enemy-name">여포 봉선</strong>
+            <div class="unit-bar-box">
+              <div class="unit-name-row">
+                <strong id="ally-name">관우</strong>
+                <span id="combo-badge" class="combo-badge hidden">2 콤보!</span>
+              </div>
+              <div class="hp-bar"><div id="ally-hp-fill" class="hp-fill ally-fill" style="width:100%"></div></div>
+              <div class="hp-text"><span id="ally-hp-text">100 / 100</span> · 기력 <strong id="energy-text">40</strong>%</div>
+              <div class="energy-bar"><div id="energy-fill" class="energy-fill" style="width:40%"></div></div>
             </div>
-            <div class="hp-bar"><div id="enemy-hp-fill" class="hp-fill enemy-fill" style="width:100%"></div></div>
-            <div class="hp-text"><span id="enemy-hp-text">100 / 100</span></div>
           </div>
-          <div class="fighter-img-wrap">
-            <img id="enemy-img" src="assets/gen_lubu.jpg" alt="적군" />
-            <span class="fighter-badge enemy-b">적군</span>
+
+          <!-- 중앙 전황 / VS / 타이머 -->
+          <div class="battle-center-hud">
+            <div id="battle-stage-pill" class="stage-pill">1단계 · 성문 열기</div>
+            <div id="battle-vs" class="vs-emblem">VS</div>
+            <div id="battle-timer-wrap" class="timer-wrap">
+              <div id="battle-timer-fill" class="timer-fill" style="width:100%"></div>
+            </div>
+            <div id="battle-timer-num" class="timer-num">20초</div>
+          </div>
+
+          <!-- 적군 영웅 -->
+          <div id="enemy-card" class="hero-stage-unit enemy idle-breathe-delay">
+            <div class="unit-status-pill enemy-pill" id="enemy-mood">⚔️ 전투 태세</div>
+            <div class="unit-avatar-wrap">
+              <img id="enemy-img" src="assets/gen_lubu.jpg" alt="적군" class="unit-avatar" />
+              <div class="unit-shadow"></div>
+            </div>
+            <div class="unit-bar-box align-right">
+              <div class="unit-name-row right">
+                <strong id="enemy-name">여포 봉선</strong>
+              </div>
+              <div class="hp-bar"><div id="enemy-hp-fill" class="hp-fill enemy-fill" style="width:100%"></div></div>
+              <div class="hp-text"><span id="enemy-hp-text">100 / 100</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 일기토 전술 선택 영역 -->
+        <div id="duel-tactics" class="duel-tactics hidden">
+          <div class="duel-banner">🔥 일기토(一騎討)! 이번 합(合)의 전술을 먼저 고르세요!</div>
+          <div class="tactic-grid">
+            <button class="tactic-btn focusable" data-tactic="heavy">
+              <span class="t-icon">🗡️</span>
+              <strong>강공 (强攻)</strong>
+              <small>흘리기에 강함 · 필살에 약함</small>
+            </button>
+            <button class="tactic-btn focusable" data-tactic="parry">
+              <span class="t-icon">🛡️</span>
+              <strong>흘리기 (守禦)</strong>
+              <small>필살에 강함 · 강공에 약함</small>
+            </button>
+            <button class="tactic-btn focusable" data-tactic="special">
+              <span class="t-icon">⚡</span>
+              <strong>필살 (必殺)</strong>
+              <small>강공에 강함 · 흘리기에 약함</small>
+            </button>
+          </div>
+        </div>
+
+        <!-- 하단 퀴즈 카드 -->
+        <div id="quiz-panel" class="quiz-panel">
+          <div class="quiz-header">
+            <span id="quiz-cat-tag" class="quiz-tag">사자성어</span>
+            <span id="quiz-diff-tag" class="quiz-tag subtle">초급</span>
+            <span id="quiz-deck-info" class="quiz-tag deck">남은 문제 100</span>
+            <div class="quiz-tools">
+              <button id="btn-switch-hero" class="tool-btn focusable">🔄 장수 교체</button>
+            </div>
+          </div>
+          <h3 id="quiz-question" class="quiz-question">문제가 여기에 표시됩니다.</h3>
+          <div id="quiz-hint-text" class="quiz-hint-text hidden"></div>
+          <div id="quiz-options" class="quiz-options"></div>
+          <div id="quiz-feedback" class="quiz-feedback hidden">
+            <div id="fb-title" class="fb-title">정답!</div>
+            <p id="fb-explain" class="fb-explain"></p>
+            <button id="btn-next-q" class="action-btn primary focusable">다음 승부 ▶</button>
           </div>
         </div>
       </div>
 
-      <!-- 일기토 전술 선택 영역 (일기토 라운드일 때만 노출) -->
-      <div id="duel-tactics" class="duel-tactics hidden">
-        <div class="duel-banner">🔥 일기토(一騎討)! 먼저 이번 합(合)의 전술을 고르세요!</div>
-        <div class="tactic-grid">
-          <button class="tactic-btn focusable" data-tactic="heavy">
-            <span class="t-icon">🗡️</span>
-            <strong>강공 (强攻)</strong>
-            <small>흘리기에 강함 · 필살에 약함</small>
-          </button>
-          <button class="tactic-btn focusable" data-tactic="parry">
-            <span class="t-icon">🛡️</span>
-            <strong>흘리기 (守禦)</strong>
-            <small>필살에 강함 · 강공에 약함</small>
-          </button>
-          <button class="tactic-btn focusable" data-tactic="special">
-            <span class="t-icon">⚡</span>
-            <strong>필살 (必殺)</strong>
-            <small>강공에 강함 · 흘리기에 약함</small>
-          </button>
-        </div>
-      </div>
-
-      <!-- 하단 퀴즈 카드 -->
-      <div id="quiz-panel" class="quiz-panel">
-        <div class="quiz-header">
-          <span id="quiz-cat-tag" class="quiz-tag">사자성어</span>
-          <span id="quiz-diff-tag" class="quiz-tag subtle">초급</span>
-          <div class="quiz-tools">
-            <button id="btn-quiz-speak" class="tool-btn focusable">🔊 문제 듣기</button>
-            <button id="btn-use-hint" class="tool-btn focusable">🪭 제갈량 힌트 (<span id="hint-count">2</span>)</button>
-            <button id="btn-switch-hero" class="tool-btn focusable">🔄 장수 교체</button>
-          </div>
-        </div>
-        <h3 id="quiz-question" class="quiz-question">문제가 여기에 표시됩니다.</h3>
-        <div id="quiz-hint-text" class="quiz-hint-text hidden"></div>
-        <div id="quiz-options" class="quiz-options"></div>
-        <div id="quiz-feedback" class="quiz-feedback hidden">
-          <div id="fb-title" class="fb-title">정답!</div>
-          <p id="fb-explain" class="fb-explain"></p>
-          <button id="btn-next-q" class="action-btn primary focusable">다음 승부 ▶</button>
-        </div>
-      </div>
+      <!-- 우측 전용 SKILL 사이드바 (10살 요청: 진짜 게임처럼 옆에 Skill 버튼!) -->
+      <aside id="skill-panel" class="skill-panel">
+        <div class="skill-panel-title">SKILL</div>
+        <button id="btn-skill-ult" class="skill-btn ult focusable" disabled>
+          <span class="sk-icon">🔥</span>
+          <strong id="sk-ult-name">영웅 필살기</strong>
+          <small id="sk-ult-cost">기력 100%</small>
+          <div class="sk-charge-bg"><div id="sk-ult-fill" class="sk-charge-fill" style="width:40%"></div></div>
+        </button>
+        <button id="btn-skill-shield" class="skill-btn shield focusable">
+          <span class="sk-icon">🛡️</span>
+          <strong>철벽 방어</strong>
+          <small id="sk-shield-count">남음 2회</small>
+        </button>
+        <button id="btn-skill-hint" class="skill-btn tactic focusable">
+          <span class="sk-icon">🪭</span>
+          <strong>책사 계책</strong>
+          <small id="sk-hint-count">남음 2회</small>
+        </button>
+        <button id="btn-skill-heal" class="skill-btn heal focusable">
+          <span class="sk-icon">🍑</span>
+          <strong>복숭아 회복</strong>
+          <small id="sk-heal-count">남음 1회</small>
+        </button>
+      </aside>
     </div>
 
     <!-- 전투 컷신 / 대형 텍스트 플래시 -->
     <div id="battle-flash" class="battle-flash hidden">
       <div id="battle-flash-text" class="battle-flash-text">천하무쌍!</div>
+    </div>
+
+    <!-- 스킬 발동 시네마틱 컷인 -->
+    <div id="skill-cutin" class="skill-cutin hidden">
+      <img id="cutin-img" src="assets/gen_guanyu.jpg" alt="스킬 컷인" />
+      <div class="cutin-text">
+        <span id="cutin-hero">관우</span>
+        <strong id="cutin-skill">청룡언월도!</strong>
+      </div>
     </div>
   </section>
 
@@ -313,23 +347,30 @@
     </div>
   </section>
 
-  <!-- ================= 6. 사자성어 도감 뷰 ================= -->
+  <!-- ================= 6. 사자성어 도감 100선 뷰 ================= -->
   <section id="view-idioms" class="view">
     <div class="scroll-page">
       <div class="page-intro">
-        <h2>삼국지 사자성어 · 어휘 도감</h2>
-        <p>겉뜻·속뜻·유래와 실생활 예문을 한눈에 익히고, 영토 쟁탈전에서 힘을 발휘하세요.</p>
+        <h2>삼국지 · 교양 사자성어 도감 (100선)</h2>
+        <p>중복 없는 100개의 사자성어를 난이도별로 살펴보고, 영토 쟁탈전과 퀴즈 배틀에서 실력을 뽐내세요.</p>
+      </div>
+      <div id="idiom-filters" class="idiom-filters">
+        <button class="story-tab active focusable" data-lv="0">전체 (100)</button>
+        <button class="story-tab focusable" data-lv="1">초급 · 어린이</button>
+        <button class="story-tab focusable" data-lv="2">중급 · 청소년</button>
+        <button class="story-tab focusable" data-lv="3">고급 · 성인</button>
+        <button class="story-tab focusable" data-lv="4">천재 · 도전</button>
       </div>
       <div id="idioms-grid" class="idioms-grid"></div>
     </div>
   </section>
 
-  <!-- ================= 모달: 퀴즈 & 난이도 설정 ================= -->
+  <!-- ================= 모달: 퀴즈 & 난이도 & 아트 스타일 설정 ================= -->
   <div id="modal-settings" class="modal hidden">
     <div class="modal-backdrop"></div>
     <div class="modal-card">
       <div class="modal-header">
-        <h2>퀴즈 · 난이도 설정</h2>
+        <h2>게임 설정</h2>
         <button id="btn-close-settings" class="modal-close focusable">✕</button>
       </div>
 
@@ -344,10 +385,10 @@
       </div>
 
       <div class="modal-section">
-        <h3>2. 퀴즈 분야 선택</h3>
+        <h3>2. 퀴즈 분야 선택 (중복 방지 셔플 출제!)</h3>
         <div id="cat-grid" class="choice-grid cols-3">
           <button class="pick-btn focusable" data-cat="random"><strong>🎲 랜덤(만능)</strong><span>전 분야 혼합</span></button>
-          <button class="pick-btn focusable" data-cat="idiom"><strong>📜 사자성어</strong><span>뜻·유래·어휘</span></button>
+          <button class="pick-btn focusable" data-cat="idiom"><strong>📜 사자성어 100</strong><span>뜻·유래·속뜻</span></button>
           <button class="pick-btn focusable" data-cat="math"><strong>🔢 수학</strong><span>연산·응용·거리</span></button>
           <button class="pick-btn focusable" data-cat="english"><strong>🔤 영단어</strong><span>기초~고급 어휘</span></button>
           <button class="pick-btn focusable" data-cat="trivia"><strong>🌏 상식·역사</strong><span>삼국지·교양</span></button>
@@ -360,14 +401,6 @@
         <div id="art-grid" class="choice-grid cols-2">
           <button class="pick-btn focusable" data-art="ink"><strong>🖌️ 수묵 · 금박 스타일</strong><span>품격 있는 동양화풍</span></button>
           <button class="pick-btn focusable" data-art="webtoon"><strong>🎨 웹툰 · 만화 스타일</strong><span>밝고 친근한 가족형</span></button>
-        </div>
-      </div>
-
-      <div class="modal-section">
-        <h3>4. 무료 음성 읽기 (브라우저 내장 · API 키 불필요)</h3>
-        <div id="tts-grid" class="choice-grid cols-2">
-          <button class="pick-btn focusable" data-tts="on"><strong>🔊 자동 음성 읽기 켜기</strong><span>대사·문제 자동 낭독</span></button>
-          <button class="pick-btn focusable" data-tts="off"><strong>🔇 수동으로만 듣기</strong><span>듣기 버튼 클릭 시 낭독</span></button>
         </div>
       </div>
 
@@ -422,9 +455,10 @@
     </div>
   </div>
 
-  <!-- 토스트 알림 -->
   <div id="toast" class="toast hidden"></div>
 
+  <script src="js/idioms_100.js"></script>
+  <script src="js/stories_ext.js"></script>
   <script src="js/data.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/app.js"></script>

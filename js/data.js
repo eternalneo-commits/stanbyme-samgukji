@@ -822,3 +822,80 @@ window.generateMathQuestion = function (diff) {
     e: explain
   };
 };
+
+/* ---------- 사자성어 100선 & 확장 시나리오 8편 병합 ---------- */
+if (Array.isArray(window.IDIOMS_100) && window.IDIOMS_100.length >= 50) {
+  window.GAME_DATA.idioms = window.IDIOMS_100;
+}
+if (Array.isArray(window.STORIES_EXT) && window.STORIES_EXT.length >= 6) {
+  window.GAME_DATA.stories = window.STORIES_EXT;
+}
+
+/* ---------- 중복 없는 사자성어 100선 3유형 퀴즈 생성기 ---------- */
+window.generateIdiomQuiz = function (diff, usedKeys) {
+  const all = window.GAME_DATA.idioms || [];
+  const near = all.filter((it) => Math.abs(it.level - diff) <= 1);
+  const pool = near.length >= 12 ? near : all;
+
+  // 3유형: meaning(뜻 맞추기), word(사자성어 맞추기), origin(유래/속뜻)
+  const types = ['meaning', 'word', 'origin'];
+  let candidates = [];
+  pool.forEach((it) => {
+    types.forEach((t) => {
+      const key = `id_${it.kor}_${t}`;
+      if (!usedKeys || !usedKeys.has(key)) candidates.push({ it, t, key });
+    });
+  });
+
+  if (candidates.length === 0) {
+    if (usedKeys) usedKeys.clear();
+    pool.forEach((it) => candidates.push({ it, t: 'meaning', key: `id_${it.kor}_meaning` }));
+  }
+
+  const pick = candidates[Math.floor(Math.random() * candidates.length)];
+  if (usedKeys) usedKeys.add(pick.key);
+
+  const it = pick.it;
+  const others = all.filter((x) => x.kor !== it.kor).sort(() => Math.random() - 0.5).slice(0, 3);
+
+  if (pick.t === 'meaning') {
+    const rawOpts = [it.meaning, ...others.map((x) => x.meaning)];
+    const indexed = rawOpts.map((txt, i) => ({ txt, ok: i === 0 })).sort(() => Math.random() - 0.5);
+    return {
+      cat: 'idiom',
+      d: it.level,
+      q: `“${it.kor}(${it.hanja})”의 뜻으로 가장 알맞은 것은?`,
+      o: indexed.map((x) => x.txt),
+      a: indexed.findIndex((x) => x.ok),
+      h: `겉뜻 힌트: ‘${it.literal}’`,
+      e: `${it.kor}(${it.hanja}) — ${it.meaning}. (${it.origin})`
+    };
+  }
+
+  if (pick.t === 'word') {
+    const rawOpts = [`${it.kor}(${it.hanja})`, ...others.map((x) => `${x.kor}(${x.hanja})`)];
+    const indexed = rawOpts.map((txt, i) => ({ txt, ok: i === 0 })).sort(() => Math.random() - 0.5);
+    return {
+      cat: 'idiom',
+      d: it.level,
+      q: `“${it.meaning}”을(를) 뜻하는 사자성어는 무엇일까요?`,
+      o: indexed.map((x) => x.txt),
+      a: indexed.findIndex((x) => x.ok),
+      h: `겉뜻은 ‘${it.literal}’ · 주제: ${it.tag}`,
+      e: `정답: ${it.kor}(${it.hanja}) — 예) “${it.example}”`
+    };
+  }
+
+  const rawOpts = [it.kor, ...others.map((x) => x.kor)];
+  const indexed = rawOpts.map((txt, i) => ({ txt, ok: i === 0 })).sort(() => Math.random() - 0.5);
+  return {
+    cat: 'idiom',
+    d: it.level,
+    q: `[유래 · 겉뜻 퀴즈] “${it.literal}”에서 비롯되었으며, ${it.origin}와 관련된 사자성어는?`,
+    o: indexed.map((x) => x.txt),
+    a: indexed.findIndex((x) => x.ok),
+    h: `한자 힌트: ${it.hanja}`,
+    e: `${it.kor}(${it.hanja}): ${it.meaning}`
+  };
+};
+

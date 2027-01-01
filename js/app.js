@@ -1,14 +1,14 @@
 /* =====================================================================
- * 삼국지: 지혜의 서(書) — 메인 게임 엔진
- * - 영토 쟁탈 3단계(성문 → 공성 → 일기토)
- * - 만화 스토리 & '내가 제갈량이라면?' 독해·논리 선택지
- * - 5+1 퀴즈 배틀(난이도 4단계, 타이머, 콤보, 제갈량 힌트)
- * - 캔버스 파티클(복숭아꽃잎 / 적벽 불씨)
- * - 스탠바이미 리모컨(방향키 / Enter / Back 461) 및 로컬 저장
+ * 삼국지: 지혜의 서(書) — 메인 게임 엔진 v2.0
+ * - 진짜 게임형 SKILL 사이드바(필살기/철벽 방어/책사 계책/복숭아 회복)
+ * - 영웅 실제 대결 애니메이션 & 동적 상태 변화(기세·위기·방패·넉백·컷인)
+ * - 사자성어 100선 중복 방지 출제 큐 + 8편 긴 서사 다중 분기
+ * - 수묵·금박 ↔ 웹툰·만화 실시간 전환
+ * - LG StanbyME / webOS Back(461) 캡처 + STANBYME_EXIT 완벽 지원
  * ===================================================================== */
 
 (function () {
-  const SAVE_KEY = 'samgukji_wisdom_v1';
+  const SAVE_KEY = 'samgukji_wisdom_v2';
   const DATA = window.GAME_DATA;
 
   const DIFF_LABELS = {
@@ -20,7 +20,7 @@
 
   const CAT_LABELS = {
     random: '랜덤(만능)',
-    idiom: '사자성어',
+    idiom: '사자성어 100',
     math: '수학',
     english: '영단어',
     trivia: '상식·역사',
@@ -31,8 +31,7 @@
     view: 'lobby',
     diff: 1,
     cat: 'random',
-    artStyle: 'ink', // 'ink' | 'webtoon'
-    ttsAuto: false,
+    artStyle: 'ink',
     conquered: ['zhuoxian'],
     unlockedGenerals: ['liubei', 'guanyu', 'zhangfei'],
     activeGeneralId: 'guanyu',
@@ -43,31 +42,29 @@
   };
 
   let state = loadState();
+  let usedQuizKeys = new Set(); // 세션 내 중복 방지
+  let usedIdiomKeys = new Set(); // 사자성어 100선 3유형 중복 방지
+  let idiomFilterLv = 0;
 
   function loadState() {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
       if (!raw) return { ...DEFAULT_STATE };
-      const parsed = JSON.parse(raw);
-      return { ...DEFAULT_STATE, ...parsed };
+      return { ...DEFAULT_STATE, ...JSON.parse(raw) };
     } catch {
       return { ...DEFAULT_STATE };
     }
   }
 
   function saveState() {
-    try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
-    } catch {}
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch {}
   }
 
-  /* ---------- 아트 스타일 일괄 전환 (수묵·금박 ↔ 웹툰·만화) ---------- */
+  /* ---------- 아트 스타일 일괄 전환 ---------- */
   function imgPath(p) {
     if (!p) return p;
     const base = p.replace(/^assets_webtoon\//, 'assets/');
-    return state.artStyle === 'webtoon'
-      ? base.replace(/^assets\//, 'assets_webtoon/')
-      : base;
+    return state.artStyle === 'webtoon' ? base.replace(/^assets\//, 'assets_webtoon/') : base;
   }
 
   function applyArtStyle() {
@@ -82,40 +79,9 @@
     });
     const storyBg = $('story-bg');
     if (storyBg && storyBg.style.backgroundImage) {
-      const raw = storyBg.style.backgroundImage;
       storyBg.style.backgroundImage = isWt
-        ? raw.replace(/assets\//g, 'assets_webtoon/')
-        : raw.replace(/assets_webtoon\//g, 'assets/');
-    }
-  }
-
-  /* ---------- 무료 음성 읽기 (브라우저 내장 Web Speech API · API 키 불필요) ---------- */
-  function stopSpeak() {
-    try {
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-    } catch {}
-  }
-
-  function speakText(text, force = false) {
-    if (!force && !state.ttsAuto) return;
-    if (!('speechSynthesis' in window)) {
-      if (force) toast('이 브라우저는 음성 읽기를 지원하지 않습니다.');
-      return;
-    }
-    try {
-      window.speechSynthesis.cancel();
-      const cleaned = String(text || '').replace(/[“”‘’]/g, '').trim();
-      if (!cleaned) return;
-      const u = new SpeechSynthesisUtterance(cleaned);
-      u.lang = 'ko-KR';
-      u.rate = state.diff === 1 ? 0.92 : 1.0;
-      u.pitch = 1.02;
-      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
-      const ko = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('ko'));
-      if (ko) u.voice = ko;
-      window.speechSynthesis.speak(u);
-    } catch {
-      if (force) toast('음성을 재생할 수 없습니다.');
+        ? storyBg.style.backgroundImage.replace(/assets\//g, 'assets_webtoon/')
+        : storyBg.style.backgroundImage.replace(/assets_webtoon\//g, 'assets/');
     }
   }
 
@@ -143,6 +109,40 @@
     setTimeout(() => wrap.classList.add('hidden'), 880);
   }
 
+  function showSkillCutin(heroImg, heroName, skillName) {
+    const el = $('skill-cutin');
+    $('cutin-img').src = imgPath(heroImg);
+    $('cutin-hero').textContent = heroName;
+    $('cutin-skill').textContent = `${skillName}!`;
+    el.style.animation = 'none';
+    el.classList.remove('hidden');
+    void el.offsetWidth;
+    el.style.animation = 'cutinSlide 1.05s cubic-bezier(0.2, 0.9, 0.2, 1) forwards';
+    setTimeout(() => el.classList.add('hidden'), 1080);
+  }
+
+  function spawnFX(type, side, text = '') {
+    const layer = $('fx-layer');
+    if (!layer) return;
+    if (type === 'slash') {
+      const s = document.createElement('div');
+      s.className = 'fx-slash';
+      s.style.left = side === 'enemy' ? '66%' : '18%';
+      s.style.top = '42%';
+      layer.appendChild(s);
+      setTimeout(() => s.remove(), 500);
+    }
+    if (text) {
+      const d = document.createElement('div');
+      d.className = `fx-dmg ${type === 'heal' ? 'heal' : (type === 'block' ? 'block' : '')}`;
+      d.textContent = text;
+      d.style.left = side === 'enemy' ? '76%' : '24%';
+      d.style.top = '36%';
+      layer.appendChild(d);
+      setTimeout(() => d.remove(), 950);
+    }
+  }
+
   function getGeneral(id) {
     return DATA.generals.find((g) => g.id === id) || DATA.generals[0];
   }
@@ -151,7 +151,45 @@
     return DATA.regions.find((r) => r.id === id) || DATA.regions[0];
   }
 
-  /* ---------- 파티클 캔버스 (복숭아꽃잎 / 불씨) ---------- */
+  /* ---------- webOS 뒤로가기(461) 통합 처리 (webos-back-button 스킬 적용) ---------- */
+  function requestAppExit() {
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'STANBYME_EXIT' }, '*');
+        return;
+      }
+    } catch {}
+    try {
+      if (window.webOSSystem && typeof window.webOSSystem.platformBack === 'function') {
+        window.webOSSystem.platformBack();
+        return;
+      }
+      if (window.PalmSystem && typeof window.PalmSystem.platformBack === 'function') {
+        window.PalmSystem.platformBack();
+        return;
+      }
+    } catch {}
+    try { window.close(); } catch {}
+  }
+
+  function handleBack() {
+    const openModal = document.querySelector('.modal:not(.hidden)');
+    if (openModal) {
+      openModal.classList.add('hidden');
+      return;
+    }
+    if (state.view === 'battle' && battle && battle.mode === 'region') {
+      showView('map');
+      return;
+    }
+    if (state.view !== 'lobby') {
+      showView('lobby');
+      return;
+    }
+    requestAppExit();
+  }
+
+  /* ---------- 파티클 캔버스 ---------- */
   const canvas = $('particle-canvas');
   const ctx = canvas.getContext('2d');
   let particles = [];
@@ -193,8 +231,7 @@
 
   function resetParticles(mode) {
     particleMode = mode;
-    const count = mode === 'ember' ? 42 : 30;
-    particles = Array.from({ length: count }, () => spawnParticle(true));
+    particles = Array.from({ length: mode === 'ember' ? 42 : 30 }, () => spawnParticle(true));
   }
   resetParticles('petal');
 
@@ -213,9 +250,7 @@
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         ctx.fill();
-        if (p.y < -20 || p.x < -30 || p.x > canvas.width + 30) {
-          particles[i] = spawnParticle(false);
-        }
+        if (p.y < -20 || p.x < -30 || p.x > canvas.width + 30) particles[i] = spawnParticle(false);
       } else {
         p.rot += p.vrot;
         ctx.translate(p.x, p.y);
@@ -224,9 +259,7 @@
         ctx.beginPath();
         ctx.ellipse(0, 0, p.r, p.r * 0.58, 0, 0, Math.PI * 2);
         ctx.fill();
-        if (p.y > canvas.height + 24 || p.x < -40) {
-          particles[i] = spawnParticle(false);
-        }
+        if (p.y > canvas.height + 24 || p.x < -40) particles[i] = spawnParticle(false);
       }
       ctx.restore();
     }
@@ -234,7 +267,7 @@
   }
   tickParticles();
 
-  /* ---------- HUD & 로비 갱신 ---------- */
+  /* ---------- HUD & 뷰 전환 ---------- */
   function updateHUD() {
     const d = DIFF_LABELS[state.diff];
     $('lobby-diff-label').textContent = d.name;
@@ -245,23 +278,21 @@
     $('hud-conquered').textContent = `${state.conquered.length}/${DATA.regions.length}`;
     $('hud-wis').textContent = state.wis;
     $('hud-ben').textContent = state.ben;
-    const soundIcon = window.audio.enabled ? '🔊' : '🔇';
-    $('btn-sound').textContent = soundIcon;
-    $('btn-lobby-sound').textContent = soundIcon;
+    const icon = window.audio.enabled ? '🔊' : '🔇';
+    $('btn-sound').textContent = icon;
+    $('btn-lobby-sound').textContent = icon;
   }
 
-  /* ---------- 뷰 전환 ---------- */
   const VIEW_TITLES = {
-    map: '사자성어 · 어휘 영토 쟁탈전',
-    story: '내가 제갈량이라면? · 만화 서사',
-    battle: '퀴즈 배틀 & 일기토',
+    map: '사자성어 100선 · 영토 쟁탈전',
+    story: '내가 제갈량이라면? · 8편 대서사',
+    battle: '스킬 · 일기토 배틀',
     generals: '장수 열전',
-    idioms: '사자성어 · 어휘 도감'
+    idioms: '사자성어 · 어휘 도감 (100선)'
   };
 
   function showView(name) {
     stopTimer();
-    stopSpeak();
     state.view = name;
     qs('.view').forEach((v) => v.classList.remove('active'));
     const target = $('view-' + name);
@@ -282,6 +313,7 @@
         resetParticles('petal');
         window.audio.startBGM('lobby');
       }
+      try { history.pushState({ view: name }, ''); } catch {}
     }
 
     if (name === 'map') renderMap();
@@ -314,16 +346,16 @@
     MAP_EDGES.forEach(([aId, bId]) => {
       const a = getRegion(aId);
       const b = getRegion(bId);
-      const bothConquered = state.conquered.includes(aId) && state.conquered.includes(bId);
+      const both = state.conquered.includes(aId) && state.conquered.includes(bId);
       const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
       line.setAttribute('x1', a.x);
       line.setAttribute('y1', a.y);
       line.setAttribute('x2', b.x);
       line.setAttribute('y2', b.y);
-      line.setAttribute('stroke', bothConquered ? '#2c8f73' : '#5e4422');
-      line.setAttribute('stroke-width', bothConquered ? '0.9' : '0.65');
-      line.setAttribute('stroke-dasharray', bothConquered ? '' : '1.4 1.2');
-      line.setAttribute('opacity', bothConquered ? '0.95' : '0.7');
+      line.setAttribute('stroke', both ? '#2c8f73' : '#5e4422');
+      line.setAttribute('stroke-width', both ? '0.9' : '0.65');
+      line.setAttribute('stroke-dasharray', both ? '' : '1.4 1.2');
+      line.setAttribute('opacity', both ? '0.95' : '0.7');
       svg.appendChild(line);
     });
 
@@ -333,21 +365,18 @@
       btn.className = `map-node focusable ${state.selectedRegionId === r.id ? 'selected' : ''}`;
       btn.style.left = `${r.x}%`;
       btn.style.top = `${r.y}%`;
-      const fClass = owned ? 'shu' : r.faction;
-      const icon = owned ? '🚩' : (r.hasDuel ? '⚔️' : '🏯');
       btn.innerHTML = `
-        <div class="node-pin ${fClass}">${icon}</div>
+        <div class="node-pin ${owned ? 'shu' : r.faction}">${owned ? '🚩' : (r.hasDuel ? '⚔️' : '🏯')}</div>
         <span class="node-label">${r.name}</span>
         <span class="node-idiom">${r.idiomShort}</span>
       `;
-      btn.addEventListener('click', () => {
+      btn.onclick = () => {
         window.audio.playClick();
         state.selectedRegionId = r.id;
         renderMap();
-      });
+      };
       nodes.appendChild(btn);
     });
-
     updateRegionPanel();
   }
 
@@ -366,7 +395,7 @@
     $('rp-buff').textContent = owned ? '복습 방어전 가능 (보상+)' : r.buff;
 
     const storyBtn = $('btn-region-story');
-    if (r.storyId) {
+    if (r.storyId && DATA.stories.some((s) => s.id === r.storyId)) {
       storyBtn.classList.remove('hidden');
       storyBtn.onclick = () => {
         window.audio.playClick();
@@ -386,11 +415,12 @@
     };
   }
 
-  /* ---------- 3. 만화 스토리 & '내가 제갈량이라면?' ---------- */
+  /* ---------- 3. 긴 서사 만화 스토리 & 연속 다중 선택지 ---------- */
   let currentStoryId = DATA.stories[0].id;
   let sceneIdx = 0;
-  let challengePhase = 'scenes'; // 'scenes' | 'clue' | 'choice' | 'result'
+  let challengePhase = 'scenes'; // 'scenes' | 'clue' | 'choice' | 'choice2' | 'result'
   let chosenResult = null;
+  let chosenBranch = null;
 
   function renderStoryView() {
     const tabs = $('story-tabs');
@@ -398,16 +428,16 @@
     DATA.stories.forEach((s) => {
       const btn = document.createElement('button');
       btn.className = `story-tab focusable ${s.id === currentStoryId ? 'active' : ''}`;
-      const done = state.storiesDone.includes(s.id) ? ' ✓' : '';
-      btn.textContent = `${s.title.split(':')[0]}${done}`;
-      btn.addEventListener('click', () => {
+      btn.textContent = `${s.title.split(':')[0]}${state.storiesDone.includes(s.id) ? ' ✓' : ''}`;
+      btn.onclick = () => {
         window.audio.playClick();
         currentStoryId = s.id;
         sceneIdx = 0;
         challengePhase = 'scenes';
         chosenResult = null;
+        chosenBranch = null;
         renderStoryView();
-      });
+      };
       tabs.appendChild(btn);
     });
 
@@ -416,19 +446,18 @@
     $('story-chapter').textContent = story.chapter;
     $('story-idiom').textContent = story.idiom;
 
-    const totalScenes = story.scenes.length;
+    const total = story.scenes.length;
     const tipEl = $('story-history-tip');
     const chEl = $('story-challenge');
     const prevBtn = $('btn-story-prev');
     const nextBtn = $('btn-story-next');
 
-    // 도트 표시
     const dots = $('story-dots');
     dots.innerHTML = '';
-    for (let i = 0; i < totalScenes + 1; i++) {
+    for (let i = 0; i < total + 1; i++) {
       const d = document.createElement('span');
-      const isActive = (challengePhase === 'scenes' && i === sceneIdx) || (challengePhase !== 'scenes' && i === totalScenes);
-      d.className = `s-dot ${isActive ? 'active' : ''}`;
+      const active = (challengePhase === 'scenes' && i === sceneIdx) || (challengePhase !== 'scenes' && i === total);
+      d.className = `s-dot ${active ? 'active' : ''}`;
       dots.appendChild(d);
     }
 
@@ -438,10 +467,8 @@
       $('story-emotion').textContent = sc.emotion;
       $('story-speaker').textContent = sc.speaker;
       $('story-text').textContent = sc.text;
-      $('btn-story-speak').onclick = () => speakText(`${sc.speaker}. ${sc.text}`, true);
-      speakText(`${sc.speaker}. ${sc.text}`, false);
       chEl.classList.add('hidden');
-      if (sceneIdx === totalScenes - 1) {
+      if (sceneIdx === total - 1) {
         tipEl.textContent = story.historyTip;
         tipEl.classList.remove('hidden');
       } else {
@@ -449,14 +476,13 @@
       }
       prevBtn.disabled = sceneIdx === 0;
       nextBtn.classList.remove('hidden');
-      nextBtn.textContent = sceneIdx < totalScenes - 1 ? '다음 컷 ▶' : '내가 제갈량이라면? ▶';
+      nextBtn.textContent = sceneIdx < total - 1 ? `다음 컷 (${sceneIdx + 1}/${total}) ▶` : '전략 선택 시작 ▶';
     } else {
-      const sc = story.scenes[totalScenes - 1];
+      const sc = story.scenes[total - 1];
       $('story-portrait').src = imgPath(sc.img);
       $('story-emotion').textContent = '전략 선택';
       $('story-speaker').textContent = story.title;
       $('story-text').textContent = '';
-      $('btn-story-speak').onclick = () => speakText(story.challenge.prompt, true);
       tipEl.classList.add('hidden');
       chEl.classList.remove('hidden');
       prevBtn.disabled = false;
@@ -465,10 +491,7 @@
       if (challengePhase === 'clue') {
         chEl.innerHTML = `
           <div class="ch-prompt">${story.challenge.prompt}</div>
-          <div class="ch-subbox">
-            <strong>1단계 · ${story.challenge.clueQ}</strong>
-            <div id="clue-opts"></div>
-          </div>
+          <div class="ch-subbox"><strong>1단계 · ${story.challenge.clueQ}</strong><div id="clue-opts"></div></div>
         `;
         const box = $('clue-opts');
         story.challenge.clueOptions.forEach((opt, idx) => {
@@ -483,14 +506,11 @@
               saveState();
               updateHUD();
               toast('정확한 독해! 지(智) +1');
-              setTimeout(() => {
-                challengePhase = 'choice';
-                renderStoryView();
-              }, 700);
+              setTimeout(() => { challengePhase = 'choice'; renderStoryView(); }, 550);
             } else {
               window.audio.playWrong();
               b.classList.add('wrong');
-              toast('상황을 다시 한 번 천천히 읽어 보세요!');
+              toast('상황을 한 번 더 살펴 보세요!');
             }
           };
           box.appendChild(b);
@@ -498,10 +518,7 @@
       } else if (challengePhase === 'choice') {
         chEl.innerHTML = `
           <div class="ch-prompt">${story.challenge.prompt}</div>
-          <div class="ch-subbox">
-            <strong>2단계 · 당신의 전략을 선택하세요</strong>
-            <div id="choice-opts"></div>
-          </div>
+          <div class="ch-subbox"><strong>2단계 · 당신의 전략을 선택하세요</strong><div id="choice-opts"></div></div>
         `;
         const box = $('choice-opts');
         story.challenge.choices.forEach((ch) => {
@@ -509,15 +526,35 @@
           b.className = 'ch-btn focusable';
           b.textContent = ch.label;
           b.onclick = () => {
-            window.audio.playVictory();
-            chosenResult = ch;
-            if (!state.storiesDone.includes(story.id)) {
-              state.storiesDone.push(story.id);
-              state.wis += 2;
-              state.ben += 2;
-              saveState();
-              updateHUD();
+            chosenBranch = ch;
+            if (Array.isArray(ch.nextChoices) && ch.nextChoices.length) {
+              window.audio.playClick();
+              challengePhase = 'choice2';
+              renderStoryView();
+            } else {
+              window.audio.playVictory();
+              chosenResult = ch;
+              completeStory(story.id);
+              challengePhase = 'result';
+              renderStoryView();
             }
+          };
+          box.appendChild(b);
+        });
+      } else if (challengePhase === 'choice2' && chosenBranch) {
+        chEl.innerHTML = `
+          <div class="ch-prompt">${chosenBranch.nextPrompt}</div>
+          <div class="ch-subbox"><strong>3단계 · 이어지는 결단!</strong><div id="choice2-opts"></div></div>
+        `;
+        const box = $('choice2-opts');
+        chosenBranch.nextChoices.forEach((sub) => {
+          const b = document.createElement('button');
+          b.className = 'ch-btn focusable';
+          b.textContent = sub.label;
+          b.onclick = () => {
+            window.audio.playVictory();
+            chosenResult = sub;
+            completeStory(story.id);
             challengePhase = 'result';
             renderStoryView();
           };
@@ -531,8 +568,8 @@
             <p class="logic"><strong>💡 논리 해설:</strong> ${chosenResult.logic}</p>
           </div>
           <div style="display:flex;gap:10px;margin-top:8px;">
-            <button id="btn-story-to-map" class="action-btn secondary focusable" style="flex:1;">🗺️ 천하 지도로 가기</button>
-            <button id="btn-story-next-ep" class="action-btn primary focusable" style="flex:1;">📜 다음 명장면 보기</button>
+            <button id="btn-story-to-map" class="action-btn secondary focusable" style="flex:1;">🗺️ 천하 지도</button>
+            <button id="btn-story-next-ep" class="action-btn primary focusable" style="flex:1;">📜 다음 에피소드</button>
           </div>
         `;
         $('btn-story-to-map').onclick = () => { window.audio.playClick(); showView('map'); };
@@ -549,50 +586,57 @@
 
     prevBtn.onclick = () => {
       window.audio.playClick();
-      if (challengePhase !== 'scenes') {
-        challengePhase = 'scenes';
-        sceneIdx = totalScenes - 1;
-      } else if (sceneIdx > 0) {
-        sceneIdx--;
-      }
+      if (challengePhase !== 'scenes') { challengePhase = 'scenes'; sceneIdx = total - 1; }
+      else if (sceneIdx > 0) sceneIdx--;
       renderStoryView();
     };
-
     nextBtn.onclick = () => {
       window.audio.playClick();
       if (challengePhase === 'scenes') {
-        if (sceneIdx < totalScenes - 1) {
-          sceneIdx++;
-        } else {
-          challengePhase = 'clue';
-        }
+        if (sceneIdx < total - 1) sceneIdx++;
+        else challengePhase = 'clue';
         renderStoryView();
       }
     };
   }
 
-  /* ---------- 4. 퀴즈 배틀 & 일기토 엔진 ---------- */
+  function completeStory(storyId) {
+    if (!state.storiesDone.includes(storyId)) {
+      state.storiesDone.push(storyId);
+      state.wis += 2;
+      state.ben += 2;
+      saveState();
+      updateHUD();
+    }
+  }
+
+  /* ---------- 4. 진짜 게임형 스킬 · 애니메이션 퀴즈 배틀 & 일기토 ---------- */
   let battle = null;
   let timerId = null;
 
-  function pickQuiz(preferredCat = null) {
-    const cat = preferredCat || state.cat;
+  function pickQuiz() {
+    const cat = state.cat;
     const realCat = cat === 'random'
-      ? ['idiom', 'math', 'english', 'trivia', 'nonsense'][Math.floor(Math.random() * 5)]
+      ? ['idiom', 'idiom', 'math', 'english', 'trivia', 'nonsense'][Math.floor(Math.random() * 6)]
       : cat;
 
-    if (realCat === 'math') {
-      return { ...window.generateMathQuestion(state.diff), cat: 'math' };
+    if (realCat === 'math') return { ...window.generateMathQuestion(state.diff), cat: 'math' };
+    if (realCat === 'idiom' && typeof window.generateIdiomQuiz === 'function') {
+      return window.generateIdiomQuiz(state.diff, usedIdiomKeys);
     }
-    const pool = DATA.quizzes[realCat] || DATA.quizzes.idiom;
-    // 현재 난이도와 가장 가까운 문제 우선
-    const exact = pool.filter((q) => q.d === state.diff);
-    const near = pool.filter((q) => Math.abs(q.d - state.diff) <= 1);
-    const list = exact.length ? exact : (near.length ? near : pool);
+
+    const pool = DATA.quizzes[realCat] || DATA.quizzes.trivia;
+    let avail = pool.filter((q) => !usedQuizKeys.has(`${realCat}_${q.q}`));
+    if (avail.length === 0) {
+      pool.forEach((q) => usedQuizKeys.delete(`${realCat}_${q.q}`));
+      avail = pool;
+    }
+    const near = avail.filter((q) => Math.abs(q.d - state.diff) <= 1);
+    const list = near.length ? near : avail;
     const picked = list[Math.floor(Math.random() * list.length)];
-    // 보기 섞기
-    const indexed = picked.o.map((t, i) => ({ t, ok: i === picked.a }));
-    indexed.sort(() => Math.random() - 0.5);
+    usedQuizKeys.add(`${realCat}_${picked.q}`);
+
+    const indexed = picked.o.map((t, i) => ({ t, ok: i === picked.a })).sort(() => Math.random() - 0.5);
     return {
       cat: realCat,
       d: picked.d,
@@ -607,34 +651,55 @@
   function startBattle({ mode, region = null }) {
     const ally = getGeneral(state.activeGeneralId);
     const isRegion = mode === 'region' && region;
-    const enemyName = isRegion ? region.enemyName : '천하 도전자 여포';
-    const enemyImg = isRegion ? region.enemyImg : 'assets/gen_lubu.jpg';
-
     battle = {
       mode,
       region,
       ally,
-      enemyName,
-      enemyImg,
+      enemyName: isRegion ? region.enemyName : '천하 도전자 여포',
+      enemyImg: isRegion ? region.enemyImg : 'assets/gen_lubu.jpg',
       allyHp: 100,
       enemyHp: 100,
-      morale: 50,
-      combo: 0,
+      energy: 40, // 스킬 필살기 게이지 (0~100)
+      shieldActive: false,
+      shieldLeft: 2,
       hintsLeft: state.unlockedGenerals.includes('zhugeliang') ? 3 : 2,
+      healLeft: 1,
+      combo: 0,
       round: 0,
-      phase: isRegion ? 'gate' : 'quiz', // gate -> siege -> duel
+      phase: isRegion ? 'gate' : 'quiz',
       currentQ: null,
       locked: false,
       duelTactic: null,
-      duelOutcome: null, // 'win' | 'draw' | 'lose'
+      duelOutcome: null,
       timeMax: DIFF_LABELS[state.diff].time,
       timeLeft: DIFF_LABELS[state.diff].time,
       answeredAt: 0
     };
-
     showView('battle');
     updateBattleHUD();
     nextBattleStep();
+  }
+
+  function updateUnitMood(el, moodEl, hp, isAlly, combo, shieldActive) {
+    el.classList.remove('state-powered', 'state-hurt', 'state-danger', 'state-ko');
+    if (hp <= 0) {
+      el.classList.add('state-ko');
+      moodEl.textContent = '💫 쓰러짐!';
+    } else if (hp <= 30) {
+      el.classList.add('state-danger');
+      moodEl.textContent = isAlly ? '💦 위기! 스킬 사용!' : '😰 빈틈 노출!';
+    } else if (isAlly && shieldActive) {
+      el.classList.add('state-powered');
+      moodEl.textContent = '🛡️ 철벽 방어 중';
+    } else if (isAlly && combo >= 2) {
+      el.classList.add('state-powered');
+      moodEl.textContent = '🔥 기세 등등!';
+    } else if (hp <= 60) {
+      el.classList.add('state-hurt');
+      moodEl.textContent = isAlly ? '💪 분발 중' : '😠 분노!';
+    } else {
+      moodEl.textContent = isAlly ? '✨ 기세 양호' : '⚔️ 전투 태세';
+    }
   }
 
   function updateBattleHUD() {
@@ -643,21 +708,40 @@
     $('ally-name').textContent = battle.ally.name;
     $('enemy-img').src = imgPath(battle.enemyImg);
     $('enemy-name').textContent = battle.enemyName;
+
     $('ally-hp-fill').style.width = `${Math.max(0, battle.allyHp)}%`;
     $('enemy-hp-fill').style.width = `${Math.max(0, battle.enemyHp)}%`;
     $('ally-hp-text').textContent = `${Math.max(0, Math.round(battle.allyHp))} / 100`;
     $('enemy-hp-text').textContent = `${Math.max(0, Math.round(battle.enemyHp))} / 100`;
-    $('morale-text').textContent = Math.min(100, battle.morale);
-    $('hint-count').textContent = battle.hintsLeft;
-    $('btn-use-hint').disabled = battle.hintsLeft <= 0 || battle.locked;
+    $('energy-text').textContent = Math.round(battle.energy);
+    $('energy-fill').style.width = `${Math.min(100, battle.energy)}%`;
+
+    $('ally-shield-aura').classList.toggle('hidden', !battle.shieldActive);
+
+    updateUnitMood($('ally-card'), $('ally-mood'), battle.allyHp, true, battle.combo, battle.shieldActive);
+    updateUnitMood($('enemy-card'), $('enemy-mood'), battle.enemyHp, false, 0, false);
+
+    // SKILL 버튼 상태
+    const ultBtn = $('btn-skill-ult');
+    const ultReady = battle.energy >= 100 && !battle.locked;
+    ultBtn.disabled = !ultReady;
+    ultBtn.classList.toggle('ready', ultReady);
+    $('sk-ult-name').textContent = battle.ally.skillName;
+    $('sk-ult-cost').textContent = battle.energy >= 100 ? '지금 발동!' : `기력 ${Math.round(battle.energy)}%`;
+    $('sk-ult-fill').style.width = `${Math.min(100, battle.energy)}%`;
+
+    $('btn-skill-shield').disabled = battle.shieldLeft <= 0 || battle.shieldActive;
+    $('sk-shield-count').textContent = battle.shieldActive ? '방패 활성 중' : `남음 ${battle.shieldLeft}회`;
+
+    $('btn-skill-hint').disabled = battle.hintsLeft <= 0 || battle.locked || !battle.currentQ;
+    $('sk-hint-count').textContent = `남음 ${battle.hintsLeft}회`;
+
+    $('btn-skill-heal').disabled = battle.healLeft <= 0 || battle.allyHp >= 100;
+    $('sk-heal-count').textContent = `남음 ${battle.healLeft}회`;
 
     const cb = $('combo-badge');
-    if (battle.combo >= 2) {
-      cb.textContent = `${battle.combo} 콤보!`;
-      cb.classList.remove('hidden');
-    } else {
-      cb.classList.add('hidden');
-    }
+    if (battle.combo >= 2) { cb.textContent = `${battle.combo} 콤보!`; cb.classList.remove('hidden'); }
+    else cb.classList.add('hidden');
 
     const stagePill = $('battle-stage-pill');
     if (battle.mode === 'region') {
@@ -665,15 +749,39 @@
         ? '1단계 · 성문 열기'
         : (battle.phase === 'duel' ? '3단계 · 일기토(一騎討)' : '2단계 · 공성 퀴즈전');
     } else {
-      stagePill.textContent = battle.phase === 'duel' ? '일기토(一騎討)!' : `퀴즈 배틀 · ${battle.round + 1}합`;
+      stagePill.textContent = battle.phase === 'duel' ? '일기토(一騎討)!' : `배틀 · ${battle.round + 1}합`;
+    }
+
+    const remain = Math.max(0, 300 - usedIdiomKeys.size);
+    $('quiz-deck-info').textContent = state.cat === 'idiom' ? `남은 사자성어 ${remain}` : `중복 방지 ON`;
+  }
+
+  function animateAttack(attackerSide, dmg, fxType = 'slash') {
+    const allyCard = $('ally-card');
+    const enemyCard = $('enemy-card');
+    if (attackerSide === 'ally') {
+      allyCard.classList.remove('dash-attack-r'); void allyCard.offsetWidth; allyCard.classList.add('dash-attack-r');
+      setTimeout(() => {
+        spawnFX(fxType, 'enemy', `-${dmg}`);
+        enemyCard.classList.remove('knockback-r'); void enemyCard.offsetWidth; enemyCard.classList.add('knockback-r');
+        window.audio.slash();
+      }, 170);
+    } else {
+      enemyCard.classList.remove('dash-attack-l'); void enemyCard.offsetWidth; enemyCard.classList.add('dash-attack-l');
+      setTimeout(() => {
+        if (fxType === 'block') {
+          spawnFX('block', 'ally', '방어!');
+        } else {
+          spawnFX('slash', 'ally', `-${dmg}`);
+          allyCard.classList.remove('knockback-l'); void allyCard.offsetWidth; allyCard.classList.add('knockback-l');
+        }
+        window.audio.slash();
+      }, 170);
     }
   }
 
   function stopTimer() {
-    if (timerId) {
-      clearInterval(timerId);
-      timerId = null;
-    }
+    if (timerId) { clearInterval(timerId); timerId = null; }
   }
 
   function startTimer() {
@@ -692,22 +800,15 @@
         stopTimer();
         handleAnswer(-1);
       }
-      const pct = Math.max(0, (battle.timeLeft / battle.timeMax) * 100);
-      $('battle-timer-fill').style.width = `${pct}%`;
+      $('battle-timer-fill').style.width = `${Math.max(0, (battle.timeLeft / battle.timeMax) * 100)}%`;
       $('battle-timer-num').textContent = `${Math.ceil(battle.timeLeft)}초`;
     }, 100);
   }
 
   function nextBattleStep() {
     if (!battle) return;
-    if (battle.enemyHp <= 0) {
-      finishBattle(true);
-      return;
-    }
-    if (battle.allyHp <= 0) {
-      finishBattle(false);
-      return;
-    }
+    if (battle.enemyHp <= 0) { finishBattle(true); return; }
+    if (battle.allyHp <= 0) { finishBattle(false); return; }
 
     battle.locked = false;
     battle.duelTactic = null;
@@ -715,10 +816,9 @@
     $('quiz-feedback').classList.add('hidden');
     $('quiz-hint-text').classList.add('hidden');
 
-    // 단계 전환
     if (battle.mode === 'region') {
       if (battle.round === 0) battle.phase = 'gate';
-      else if (battle.region.hasDuel && battle.enemyHp <= 45) battle.phase = 'duel';
+      else if (battle.region.hasDuel && battle.enemyHp <= 48) battle.phase = 'duel';
       else battle.phase = 'siege';
     } else {
       battle.phase = (battle.round > 0 && battle.round % 2 === 1) ? 'duel' : 'quiz';
@@ -727,7 +827,6 @@
     updateBattleHUD();
 
     if (battle.phase === 'duel') {
-      // 일기토 전술 선택 먼저
       $('duel-tactics').classList.remove('hidden');
       $('quiz-panel').classList.add('hidden');
       stopTimer();
@@ -736,19 +835,13 @@
       qs('.tactic-btn').forEach((btn) => {
         btn.onclick = () => {
           window.audio.slash();
-          const playerT = btn.dataset.tactic;
-          const enemyChoices = ['heavy', 'parry', 'special'];
-          const enemyT = enemyChoices[Math.floor(Math.random() * 3)];
+          const p = btn.dataset.tactic;
+          const e = ['heavy', 'parry', 'special'][Math.floor(Math.random() * 3)];
           const beats = { heavy: 'parry', parry: 'special', special: 'heavy' };
-          battle.duelTactic = playerT;
-          battle.duelOutcome = playerT === enemyT ? 'draw' : (beats[playerT] === enemyT ? 'win' : 'lose');
-          const tName = { heavy: '강공', parry: '흘리기', special: '필살' };
-          const msg = battle.duelOutcome === 'win'
-            ? `전술 우위! (${tName[playerT]} > ${tName[enemyT]})`
-            : battle.duelOutcome === 'draw'
-              ? `막상막하! (${tName[playerT]} = ${tName[enemyT]})`
-              : `위기! (${tName[playerT]} < ${tName[enemyT]}) 퀴즈로 막아라!`;
-          toast(msg);
+          battle.duelTactic = p;
+          battle.duelOutcome = p === e ? 'draw' : (beats[p] === e ? 'win' : 'lose');
+          const tn = { heavy: '강공', parry: '흘리기', special: '필살' };
+          toast(battle.duelOutcome === 'win' ? `전술 우위! (${tn[p]} > ${tn[e]})` : battle.duelOutcome === 'draw' ? `막상막하! (${tn[p]})` : `위기! (${tn[p]} < ${tn[e]})`);
           $('duel-tactics').classList.add('hidden');
           $('quiz-panel').classList.remove('hidden');
           showQuestion();
@@ -765,8 +858,7 @@
     let q;
     if (battle.mode === 'region' && battle.phase === 'gate') {
       const gq = battle.region.gateQuestion;
-      const indexed = gq.options.map((t, i) => ({ t, ok: i === gq.answer }));
-      indexed.sort(() => Math.random() - 0.5);
+      const indexed = gq.options.map((t, i) => ({ t, ok: i === gq.answer })).sort(() => Math.random() - 0.5);
       q = {
         cat: 'idiom',
         d: battle.region.difficulty,
@@ -793,10 +885,7 @@
       btn.onclick = () => handleAnswer(i);
       opts.appendChild(btn);
     });
-
-    $('btn-use-hint').disabled = battle.hintsLeft <= 0;
-    $('btn-quiz-speak').onclick = () => speakText(q.q, true);
-    speakText(q.q, false);
+    updateBattleHUD();
     startTimer();
   }
 
@@ -807,37 +896,27 @@
 
     const q = battle.currentQ;
     const ok = idx === q.a;
-    const optBtns = qs('.opt-btn');
-    optBtns.forEach((b, i) => {
+    qs('.opt-btn').forEach((b, i) => {
       b.disabled = true;
       if (i === q.a) b.classList.add('correct');
       else if (i === idx && !ok) b.classList.add('wrong');
     });
 
     const elapsed = (Date.now() - battle.answeredAt) / 1000;
-    const allyCard = $('ally-card');
-    const enemyCard = $('enemy-card');
-
     if (ok) {
       window.audio.playCorrect();
-      setTimeout(() => window.audio.slash(), 120);
       battle.combo += 1;
-      battle.morale = Math.min(100, battle.morale + 14);
-      let dmg = 28 + (elapsed < 5 ? 10 : 0) + Math.min(12, battle.combo * 3);
+      battle.energy = Math.min(100, battle.energy + (elapsed < 5 ? 35 : 25));
+      let dmg = 26 + (elapsed < 5 ? 8 : 0) + Math.min(12, battle.combo * 3);
       if (battle.phase === 'duel') {
-        if (battle.duelOutcome === 'win') { dmg += 20; flashBanner('치명적 일격!'); }
+        if (battle.duelOutcome === 'win') { dmg += 18; flashBanner('치명적 일격!'); }
         else if (battle.duelOutcome === 'draw') { dmg += 8; flashBanner('강력한 반격!'); }
-        else { flashBanner('기적의 방어!'); dmg = 18; }
-      } else if (battle.combo >= 3) {
-        flashBanner('천하무쌍!');
-      } else if (battle.phase === 'gate') {
-        flashBanner('성문 돌파!');
-      }
+        else { dmg = 18; flashBanner('기적의 방어!'); }
+      } else if (battle.combo >= 3) flashBanner('천하무쌍!');
+      else if (battle.phase === 'gate') flashBanner('성문 돌파!');
 
       battle.enemyHp = Math.max(0, battle.enemyHp - dmg);
-      allyCard.classList.remove('lunge-right'); void allyCard.offsetWidth; allyCard.classList.add('lunge-right');
-      enemyCard.classList.remove('shake'); void enemyCard.offsetWidth; enemyCard.classList.add('shake');
-
+      animateAttack('ally', dmg, 'slash');
       state.wis += 1;
       saveState();
       $('fb-title').textContent = `정답! (-${dmg} 피해)`;
@@ -845,13 +924,19 @@
     } else {
       window.audio.playWrong();
       battle.combo = 0;
-      const dmg = battle.phase === 'duel' && battle.duelOutcome === 'lose' ? 30 : 22;
-      battle.allyHp = Math.max(0, battle.allyHp - dmg);
-      enemyCard.classList.remove('lunge-left'); void enemyCard.offsetWidth; enemyCard.classList.add('lunge-left');
-      allyCard.classList.remove('shake'); void allyCard.offsetWidth; allyCard.classList.add('shake');
-
-      $('fb-title').textContent = idx === -1 ? `시간 초과! (-${dmg})` : `아쉽습니다! (-${dmg})`;
-      $('fb-title').className = 'fb-title bad';
+      battle.energy = Math.min(100, battle.energy + 10);
+      if (battle.shieldActive) {
+        battle.shieldActive = false;
+        animateAttack('enemy', 0, 'block');
+        $('fb-title').textContent = '철벽 방어 성공! (피해 0)';
+        $('fb-title').className = 'fb-title';
+      } else {
+        const dmg = battle.phase === 'duel' && battle.duelOutcome === 'lose' ? 28 : 20;
+        battle.allyHp = Math.max(0, battle.allyHp - dmg);
+        animateAttack('enemy', dmg, 'slash');
+        $('fb-title').textContent = idx === -1 ? `시간 초과! (-${dmg})` : `아쉽습니다! (-${dmg})`;
+        $('fb-title').className = 'fb-title bad';
+      }
     }
 
     battle.round += 1;
@@ -869,7 +954,7 @@
     if (win) {
       window.audio.playVictory();
       $('res-icon').textContent = '🏆';
-      let rewardLines = [];
+      const rewardLines = [];
       if (battle.mode === 'region' && battle.region) {
         const r = battle.region;
         $('res-title').textContent = `${r.name} 점령 성공!`;
@@ -883,7 +968,6 @@
           state.wis += 2;
           rewardLines.push('복습 방어 성공 · 지(智) +2');
         }
-        // 장수 해금 체크
         DATA.generals.forEach((g) => {
           if (g.unlockAt === r.id && !state.unlockedGenerals.includes(g.id)) {
             state.unlockedGenerals.push(g.id);
@@ -891,15 +975,15 @@
           }
         });
       } else {
-        $('res-title').textContent = '퀴즈 · 일기토 대승리!';
-        $('res-desc').textContent = `${battle.ally.name}의 지혜와 용기로 승리를 거두었습니다.`;
+        $('res-title').textContent = '스킬 · 일기토 대승리!';
+        $('res-desc').textContent = `${battle.ally.name}의 지혜와 필살기로 승리를 거두었습니다.`;
         state.wis += 3;
         state.ben += 2;
         rewardLines.push('지(智) +3 · 인(仁) +2');
       }
       saveState();
       updateHUD();
-      $('res-reward').textContent = rewardLines.join('  |  ') || '명예 상승!';
+      $('res-reward').textContent = rewardLines.join('  |  ');
       $('btn-res-retry').textContent = '다음 전장 도전';
       $('btn-res-retry').onclick = () => {
         modal.classList.add('hidden');
@@ -907,28 +991,70 @@
           const next = DATA.regions.find((x) => !state.conquered.includes(x.id));
           if (next) state.selectedRegionId = next.id;
           showView('map');
-        } else {
-          startBattle({ mode: 'quick' });
-        }
+        } else startBattle({ mode: 'quick' });
       };
     } else {
       window.audio.playWrong();
       $('res-icon').textContent = '🔥';
       $('res-title').textContent = '아쉬운 후퇴…';
-      $('res-desc').textContent = '영웅은 실패 속에서도 배웁니다. 난이도를 낮추거나 제갈량의 힌트를 활용해 다시 도전해 보세요!';
-      $('res-reward').textContent = '재도전 시 체력이 모두 회복됩니다.';
+      $('res-desc').textContent = '스킬(철벽 방어·복숭아 회복·책사 계책)을 활용해 다시 도전해 보세요!';
+      $('res-reward').textContent = '재도전 시 체력과 스킬이 모두 회복됩니다.';
       $('btn-res-retry').textContent = '다시 도전하기';
       $('btn-res-retry').onclick = () => {
         modal.classList.add('hidden');
         startBattle({ mode: battle.mode, region: battle.region });
       };
     }
-
-    $('btn-res-map').onclick = () => {
-      modal.classList.add('hidden');
-      showView('map');
-    };
+    $('btn-res-map').onclick = () => { modal.classList.add('hidden'); showView('map'); };
   }
+
+  /* ---------- 전용 SKILL 버튼 핸들러 ---------- */
+  $('btn-skill-ult').onclick = () => {
+    if (!battle || battle.locked || battle.energy < 100) return;
+    battle.energy = 0;
+    window.audio.gong();
+    showSkillCutin(battle.ally.img, battle.ally.name, battle.ally.skillName);
+    const dmg = 42;
+    setTimeout(() => {
+      battle.enemyHp = Math.max(0, battle.enemyHp - dmg);
+      animateAttack('ally', dmg, 'slash');
+      updateBattleHUD();
+      if (battle.enemyHp <= 0) setTimeout(() => finishBattle(true), 650);
+    }, 520);
+  };
+
+  $('btn-skill-shield').onclick = () => {
+    if (!battle || battle.shieldLeft <= 0 || battle.shieldActive) return;
+    battle.shieldLeft -= 1;
+    battle.shieldActive = true;
+    window.audio.playCorrect();
+    spawnFX('block', 'ally', '철벽!');
+    toast('다음 오답 피해를 0으로 막아 줍니다!');
+    updateBattleHUD();
+  };
+
+  $('btn-skill-hint').onclick = () => {
+    if (!battle || battle.locked || battle.hintsLeft <= 0 || !battle.currentQ) return;
+    battle.hintsLeft -= 1;
+    battle.timeLeft = Math.min(battle.timeMax, battle.timeLeft + 5);
+    window.audio.playClick();
+    $('quiz-hint-text').textContent = `🪭 책사 계책: ${battle.currentQ.h} (+5초!)`;
+    $('quiz-hint-text').classList.remove('hidden');
+    const wrongs = qs('.opt-btn').filter((_, i) => i !== battle.currentQ.a && !_.classList.contains('eliminated'));
+    wrongs.sort(() => Math.random() - 0.5).slice(0, 2).forEach((b) => b.classList.add('eliminated'));
+    updateBattleHUD();
+  };
+
+  $('btn-skill-heal').onclick = () => {
+    if (!battle || battle.healLeft <= 0 || battle.allyHp >= 100) return;
+    battle.healLeft -= 1;
+    const add = Math.min(35, 100 - battle.allyHp);
+    battle.allyHp += add;
+    window.audio.playCorrect();
+    spawnFX('heal', 'ally', `+${add} HP`);
+    toast(`도원결의 복숭아로 체력 +${add} 회복!`);
+    updateBattleHUD();
+  };
 
   /* ---------- 5. 장수 열전 ---------- */
   function renderGenerals() {
@@ -943,20 +1069,12 @@
         ${isActive ? '<span class="active-ribbon">출진 중</span>' : ''}
         <img src="${imgPath(g.img)}" alt="${g.name}" />
         <div class="gen-card-body">
-          <div class="gen-card-top">
-            <strong>${g.name}</strong>
-            <span class="rarity-tag">${g.rarity}</span>
-          </div>
+          <div class="gen-card-top"><strong>${g.name}</strong><span class="rarity-tag">${g.rarity}</span></div>
           <small>${g.factionLabel} · ${g.role}</small>
-          <small style="color:${unlocked ? '#f4d68c' : '#aaa'};margin-top:4px;">
-            ${unlocked ? g.skillName : '해당 거점 점령 시 합류'}
-          </small>
+          <small style="color:${unlocked ? '#f4d68c' : '#aaa'};margin-top:4px;">${unlocked ? g.skillName : '해당 거점 점령 시 합류'}</small>
         </div>
       `;
-      card.onclick = () => {
-        window.audio.playClick();
-        openGeneralModal(g, unlocked);
-      };
+      card.onclick = () => { window.audio.playClick(); openGeneralModal(g, unlocked); };
       grid.appendChild(card);
     });
   }
@@ -971,7 +1089,7 @@
     $('mg-synergy').textContent = g.synergy;
     $('mg-quote').textContent = g.quote;
     $('mg-lore').textContent = g.lore;
-    $('mg-skill-name').textContent = `고유 책략: ${g.skillName}`;
+    $('mg-skill-name').textContent = `고유 필살기: ${g.skillName}`;
     $('mg-skill-desc').textContent = g.skillDesc;
     $('mg-stats').innerHTML = `
       <div class="mg-stat-item"><small>무력</small><strong>${g.stats.atk}</strong></div>
@@ -997,11 +1115,12 @@
     $('modal-general').classList.remove('hidden');
   }
 
-  /* ---------- 6. 사자성어 도감 ---------- */
+  /* ---------- 6. 사자성어 도감 100선 + 필터 ---------- */
   function renderIdioms() {
     const grid = $('idioms-grid');
     grid.innerHTML = '';
-    DATA.idioms.forEach((it) => {
+    const list = idiomFilterLv === 0 ? DATA.idioms : DATA.idioms.filter((it) => it.level === idiomFilterLv);
+    list.forEach((it) => {
       const card = document.createElement('article');
       card.className = 'idiom-card';
       card.innerHTML = `
@@ -1013,33 +1132,27 @@
         <div class="ic-kor">${it.kor} — ${it.literal}</div>
         <p class="ic-meaning">${it.meaning}</p>
         <p class="ic-origin"><strong>유래:</strong> ${it.origin}</p>
-        <div class="idiom-card-footer">
-          <p class="ic-ex">예) “${it.example}”</p>
-          <button class="tts-mini-btn focusable" type="button">🔊 듣기</button>
-        </div>
+        <p class="ic-ex">예) “${it.example}”</p>
       `;
-      card.querySelector('.tts-mini-btn').onclick = () => {
-        speakText(`${it.kor}. ${it.literal}. ${it.meaning}. 유래: ${it.origin}`, true);
-      };
       grid.appendChild(card);
     });
   }
 
+  qs('#idiom-filters .story-tab').forEach((btn) => {
+    btn.onclick = () => {
+      window.audio.playClick();
+      idiomFilterLv = Number(btn.dataset.lv);
+      qs('#idiom-filters .story-tab').forEach((b) => b.classList.toggle('active', b === btn));
+      renderIdioms();
+    };
+  });
+
   /* ---------- 설정 모달 ---------- */
   function openSettings() {
     window.audio.playClick();
-    qs('#diff-grid .pick-btn').forEach((b) => {
-      b.classList.toggle('active', Number(b.dataset.diff) === state.diff);
-    });
-    qs('#cat-grid .pick-btn').forEach((b) => {
-      b.classList.toggle('active', b.dataset.cat === state.cat);
-    });
-    qs('#art-grid .pick-btn').forEach((b) => {
-      b.classList.toggle('active', b.dataset.art === state.artStyle);
-    });
-    qs('#tts-grid .pick-btn').forEach((b) => {
-      b.classList.toggle('active', (b.dataset.tts === 'on') === Boolean(state.ttsAuto));
-    });
+    qs('#diff-grid .pick-btn').forEach((b) => b.classList.toggle('active', Number(b.dataset.diff) === state.diff));
+    qs('#cat-grid .pick-btn').forEach((b) => b.classList.toggle('active', b.dataset.cat === state.cat));
+    qs('#art-grid .pick-btn').forEach((b) => b.classList.toggle('active', b.dataset.art === state.artStyle));
     $('modal-settings').classList.remove('hidden');
   }
 
@@ -1050,7 +1163,6 @@
       qs('#diff-grid .pick-btn').forEach((x) => x.classList.toggle('active', x === b));
     };
   });
-
   qs('#cat-grid .pick-btn').forEach((b) => {
     b.onclick = () => {
       window.audio.playClick();
@@ -1058,7 +1170,6 @@
       qs('#cat-grid .pick-btn').forEach((x) => x.classList.toggle('active', x === b));
     };
   });
-
   qs('#art-grid .pick-btn').forEach((b) => {
     b.onclick = () => {
       window.audio.playClick();
@@ -1066,16 +1177,6 @@
       qs('#art-grid .pick-btn').forEach((x) => x.classList.toggle('active', x === b));
       applyArtStyle();
       updateHUD();
-    };
-  });
-
-  qs('#tts-grid .pick-btn').forEach((b) => {
-    b.onclick = () => {
-      window.audio.playClick();
-      state.ttsAuto = b.dataset.tts === 'on';
-      qs('#tts-grid .pick-btn').forEach((x) => x.classList.toggle('active', x === b));
-      if (state.ttsAuto) speakText('자동 음성 읽기가 켜졌습니다.', true);
-      else stopSpeak();
     };
   });
 
@@ -1090,6 +1191,8 @@
   $('btn-close-settings').onclick = () => $('modal-settings').classList.add('hidden');
   $('btn-reset-save').onclick = () => {
     localStorage.removeItem(SAVE_KEY);
+    usedQuizKeys.clear();
+    usedIdiomKeys.clear();
     state = { ...DEFAULT_STATE };
     saveState();
     applyArtStyle();
@@ -1099,8 +1202,8 @@
     showView('lobby');
   };
 
-  /* ---------- 기본 이벤트 바인딩 ---------- */
-  $('btn-home').onclick = () => { window.audio.playClick(); showView('lobby'); };
+  /* ---------- 기본 이벤트 ---------- */
+  $('btn-home').onclick = () => { window.audio.playClick(); handleBack(); };
   $('btn-settings').onclick = openSettings;
   $('btn-lobby-config').onclick = openSettings;
   $('btn-sound').onclick = () => { window.audio.toggle(); updateHUD(); };
@@ -1117,70 +1220,54 @@
     };
   });
 
-  $('btn-next-q').onclick = () => {
-    window.audio.playClick();
-    nextBattleStep();
-  };
-
-  $('btn-use-hint').onclick = () => {
-    if (!battle || battle.locked || battle.hintsLeft <= 0 || !battle.currentQ) return;
-    window.audio.playClick();
-    battle.hintsLeft -= 1;
-    $('quiz-hint-text').textContent = `🪭 제갈량의 조언: ${battle.currentQ.h}`;
-    $('quiz-hint-text').classList.remove('hidden');
-    // 오답 보기 2개 제거
-    const wrongBtns = qs('.opt-btn').filter((_, i) => i !== battle.currentQ.a);
-    wrongBtns.sort(() => Math.random() - 0.5).slice(0, 2).forEach((b) => b.classList.add('eliminated'));
-    updateBattleHUD();
-  };
+  $('btn-next-q').onclick = () => { window.audio.playClick(); nextBattleStep(); };
 
   $('btn-switch-hero').onclick = () => {
     if (!battle) return;
     window.audio.playClick();
     const ids = state.unlockedGenerals;
-    const nextIdx = (ids.indexOf(state.activeGeneralId) + 1) % ids.length;
-    state.activeGeneralId = ids[nextIdx];
+    state.activeGeneralId = ids[(ids.indexOf(state.activeGeneralId) + 1) % ids.length];
     battle.ally = getGeneral(state.activeGeneralId);
     saveState();
     updateBattleHUD();
     toast(`장수 교체! ${battle.ally.name} 출진!`);
   };
 
-  /* ---------- 스탠바이미 매직 리모컨 / 키보드 지원 ---------- */
-  document.addEventListener('keydown', (e) => {
+  /* ---------- 캡처 단계 리모컨 / Back(461) / 숫자키 지원 ---------- */
+  window.addEventListener('keydown', (e) => {
     const code = e.keyCode || e.which;
-    // Back (461 = LG webOS 리모컨 뒤로가기) / Escape
-    if (code === 461 || e.key === 'Escape') {
-      const openModal = document.querySelector('.modal:not(.hidden)');
-      if (openModal) {
-        openModal.classList.add('hidden');
-      } else if (state.view !== 'lobby') {
-        showView('lobby');
-      }
+    const key = e.key || '';
+    const isBack = (
+      code === 461 || code === 27 ||
+      key === 'GoBack' || key === 'BrowserBack' || key === 'XF86Back' || key === 'Escape'
+    );
+    if (isBack) {
       e.preventDefault();
+      e.stopPropagation();
+      handleBack();
       return;
     }
 
-    // 전투 중 숫자키 1~4 즉시 정답 선택
-    if (state.view === 'battle' && ['1', '2', '3', '4'].includes(e.key)) {
-      const btn = qs('.opt-btn')[Number(e.key) - 1];
+    if (state.view === 'battle' && ['1', '2', '3', '4'].includes(key)) {
+      const btn = qs('.opt-btn')[Number(key) - 1];
       if (btn && !btn.disabled && !btn.classList.contains('eliminated')) btn.click();
     }
-
-    // Enter로 다음 문제 빠르게 넘기기
-    if (state.view === 'battle' && e.key === 'Enter' && !$('quiz-feedback').classList.contains('hidden')) {
+    if (state.view === 'battle' && key === 'Enter' && !$('quiz-feedback').classList.contains('hidden')) {
       $('btn-next-q').click();
     }
+  }, true);
+
+  window.addEventListener('popstate', () => {
+    if (state.view !== 'lobby') handleBack();
   });
 
-  /* ---------- 첫 사용자 상호작용 시 BGM 자동 재생 시작 ---------- */
   document.addEventListener('pointerdown', function unlockAudio() {
     window.audio.ensure();
     if (!window.audio.bgmPlaying) window.audio.startBGM(state.view === 'battle' ? 'battle' : 'lobby');
     document.removeEventListener('pointerdown', unlockAudio);
   }, { once: true });
 
-  /* ---------- 초기화 ---------- */
+  applyArtStyle();
   updateHUD();
   showView('lobby');
 })();
