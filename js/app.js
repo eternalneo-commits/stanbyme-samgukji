@@ -384,49 +384,57 @@
     updateHUD();
   }
 
-  /* ---------- 2. 천하 영토 쟁탈 지도 ---------- */
-  const MAP_EDGES = [
-    ['zhuoxian', 'hulao'],
-    ['hulao', 'luoyang'],
-    ['luoyang', 'yungjung'],
-    ['yungjung', 'changban'],
-    ['changban', 'redcliff'],
-    ['luoyang', 'wuzhang'],
-    ['yungjung', 'hanzhong'],
-    ['hanzhong', 'wuzhang'],
-    ['hanzhong', 'changban']
-  ];
-
+  /* ---------- 2. 모험 · 천하 대장정 지도 (1→11 단일 순서 경로) ---------- */
   function renderMap() {
     const svg = $('map-lines');
     const nodes = $('map-nodes');
     svg.innerHTML = '';
     nodes.innerHTML = '';
 
-    MAP_EDGES.forEach(([aId, bId]) => {
-      const a = getRegion(aId);
-      const b = getRegion(bId);
-      const both = state.conquered.includes(aId) && state.conquered.includes(bId);
+    const ordered = [...DATA.regions].sort((a, b) => (a.order || 0) - (b.order || 0));
+    const nextIdx = ordered.findIndex((r) => !state.conquered.includes(r.id));
+    const nextRegion = nextIdx >= 0 ? ordered[nextIdx] : null;
+
+    for (let i = 0; i < ordered.length - 1; i++) {
+      const a = ordered[i];
+      const b = ordered[i + 1];
+      const aDone = state.conquered.includes(a.id);
+      const bDone = state.conquered.includes(b.id);
+      const isNextLeg = nextIdx === i + 1 || (nextIdx === 0 && i === 0);
+
       const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
       line.setAttribute('x1', a.x);
       line.setAttribute('y1', a.y);
       line.setAttribute('x2', b.x);
       line.setAttribute('y2', b.y);
-      line.setAttribute('stroke', both ? '#2c8f73' : '#5e4422');
-      line.setAttribute('stroke-width', both ? '0.9' : '0.65');
-      line.setAttribute('stroke-dasharray', both ? '' : '1.4 1.2');
-      line.setAttribute('opacity', both ? '0.95' : '0.7');
+      if (aDone && bDone) {
+        line.setAttribute('stroke', '#2c8f73');
+        line.setAttribute('stroke-width', '0.95');
+        line.setAttribute('opacity', '0.95');
+      } else if (isNextLeg) {
+        line.setAttribute('stroke', '#f4d68c');
+        line.setAttribute('stroke-width', '1.15');
+        line.setAttribute('opacity', '1');
+        line.setAttribute('class', 'next-route-line');
+      } else {
+        line.setAttribute('stroke', '#5e4422');
+        line.setAttribute('stroke-width', '0.6');
+        line.setAttribute('stroke-dasharray', '1.3 1.2');
+        line.setAttribute('opacity', '0.45');
+      }
       svg.appendChild(line);
-    });
+    }
 
-    DATA.regions.forEach((r) => {
+    ordered.forEach((r, idx) => {
       const owned = state.conquered.includes(r.id);
+      const isNext = nextRegion && nextRegion.id === r.id;
       const btn = document.createElement('button');
-      btn.className = `map-node focusable ${state.selectedRegionId === r.id ? 'selected' : ''}`;
+      btn.className = `map-node focusable ${state.selectedRegionId === r.id ? 'selected' : ''} ${isNext ? 'is-next' : ''}`;
       btn.style.left = `${r.x}%`;
       btn.style.top = `${r.y}%`;
       btn.innerHTML = `
-        <div class="node-pin ${owned ? 'shu' : r.faction}">${owned ? '🚩' : (r.hasDuel ? '⚔️' : '🏯')}</div>
+        <span class="node-order ${owned ? 'done' : (isNext ? 'next' : '')}">${r.order || idx + 1}</span>
+        <div class="node-pin ${owned ? 'shu' : r.faction}">${owned ? '🚩' : (isNext ? '⭐' : (r.hasDuel ? '⚔️' : '🏯'))}</div>
         <span class="node-label">${r.name}</span>
         <span class="node-idiom">${r.idiomShort}</span>
       `;
