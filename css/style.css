@@ -2389,6 +2389,17 @@ body.theme-webtoon .float-card {
   font-weight: 900;
   color: #fff;
 }
+.cc-portrait {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1.5px solid rgba(217, 178, 95, 0.45);
+  display: block;
+}
+.cc-card.locked .cc-portrait {
+  border-color: rgba(255, 255, 255, 0.16);
+}
 .cc-intro {
   font-size: 14px;
   line-height: 1.5;

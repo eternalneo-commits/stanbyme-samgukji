@@ -382,8 +382,9 @@
     }
 
     if (name === 'map') {
-      const ch1Done = state.storiesDone.includes('peach_garden') || Object.keys(state.choiceFlags || {}).length > 0;
-      if (!ch1Done && state.selectedRegionId === 'hulao') state.selectedRegionId = 'zhuoxian';
+      const ch1Done = state.storiesDone.includes('peach_garden') || state.conquered.includes('zhuoxian') || Object.keys(state.choiceFlags || {}).length > 0;
+      if (!ch1Done && !state.selectedByUser) state.selectedRegionId = 'zhuoxian';
+      if (!DATA.regions.some((r) => r.id === state.selectedRegionId)) state.selectedRegionId = 'zhuoxian';
       renderMap();
     }
     if (name === 'story') renderStoryView();
@@ -456,6 +457,8 @@
       btn.onclick = () => {
         window.audio.playClick();
         state.selectedRegionId = r.id;
+        state.selectedByUser = true;
+        saveState();
         renderMap();
       };
       nodes.appendChild(btn);
@@ -1240,6 +1243,7 @@
             <span class="cc-faction ${facClass[c.faction] || 'other'}">${c.faction}</span>
             <span class="cc-ch">${owned ? `✓ ${c.ch}장 획득` : `🔒 ${c.ch}장 클리어 시 오픈`}</span>
           </div>
+          ${c.img ? `<img class="cc-portrait" src="${imgPath(c.img)}" alt="${c.name}" loading="lazy" />` : ''}
           <div class="cc-name">${c.name}</div>
           <p class="cc-intro">${owned ? c.intro : '해당 장을 처음 완료하면 인물 소개가 열립니다.'}</p>
           <div class="cc-keyword">${owned ? `★ 키워드: ${c.keyword}` : '???'}</div>
