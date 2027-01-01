@@ -41,6 +41,13 @@
       activeGeneralId: 'guanyu',
       wis: 0,
       ben: 0,
+      might: 0,
+      gold: 0,
+      stones: 0,
+      inventory: [],
+      choiceFlags: {},
+      generals: {},
+      wrongNote: [],
       storiesDone: [],
       selectedRegionId: 'hulao'
     };
@@ -217,6 +224,11 @@
     const openModal = document.querySelector('.modal:not(.hidden)');
     if (openModal) {
       openModal.classList.add('hidden');
+      return;
+    }
+    if (window.Chapter1 && window.Chapter1.isOpen()) {
+      window.Chapter1.close();
+      showView('lobby');
       return;
     }
     if (state.view === 'battle' && battle && battle.mode === 'region') {
@@ -1329,7 +1341,50 @@
       window.audio.ensure();
       window.audio.playClick();
       const nav = btn.dataset.nav;
-      if (nav === 'quickbattle') startBattle({ mode: 'quick' });
+      if (nav === 'ch1' && window.Chapter1) {
+        window.Chapter1.open({
+          imgPath,
+          toast,
+          getPlayerName: () => state.name || `플레이어 ${store.activeUser + 1}`,
+          onEnterCh1: () => {
+            qs('.view').forEach((v) => v.classList.remove('active'));
+            $('view-ch1').classList.add('active');
+            $('top-hud').classList.remove('hidden');
+            $('hud-title').textContent = '제1장 · 도원결의 (RPG 시나리오)';
+            state.view = 'ch1';
+            resetParticles('petal');
+            window.audio.startBGM('lobby');
+          },
+          goView: (v) => showView(v),
+          addWrongNote: (q) => {
+            if (!Array.isArray(state.wrongNote)) state.wrongNote = [];
+            if (!state.wrongNote.some((x) => x.q === q.q)) {
+              state.wrongNote.push({ q: q.q, a: q.o[q.a], e: q.e, cat: q.cat });
+              saveState();
+            }
+          },
+          grantChapter1Reward: ({ leadExp, subExp, gold, stones, treasure, traits, choices, applyExp }) => {
+            state.wis = (state.wis || 0) + (traits.wis || 0);
+            state.ben = (state.ben || 0) + (traits.ben || 0);
+            state.might = (state.might || 0) + (traits.might || 0);
+            state.gold = (state.gold || 0) + gold;
+            state.stones = (state.stones || 0) + stones;
+            if (!Array.isArray(state.inventory)) state.inventory = [];
+            if (!state.inventory.includes(treasure)) state.inventory.push(treasure);
+            state.choiceFlags = { ...(state.choiceFlags || {}), ...choices };
+            ['liubei', 'guanyu', 'zhangfei'].forEach((id) => {
+              if (!state.unlockedGenerals.includes(id)) state.unlockedGenerals.push(id);
+            });
+            const lead = applyExp(state, 'guanyu', leadExp);
+            applyExp(state, 'liubei', subExp);
+            applyExp(state, 'zhangfei', subExp);
+            if (!state.storiesDone.includes('peach_garden')) state.storiesDone.push('peach_garden');
+            saveState();
+            updateHUD();
+            return { leadExp, subExp, lead };
+          }
+        });
+      } else if (nav === 'quickbattle') startBattle({ mode: 'quick' });
       else showView(nav);
     };
   });

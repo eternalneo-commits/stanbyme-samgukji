@@ -85,8 +85,15 @@
         </div>
       </div>
 
-      <nav class="lobby-menu">
-        <button class="menu-card primary focusable" data-nav="map">
+      <nav class="lobby-menu cols-6">
+        <button class="menu-card primary focusable" data-nav="ch1">
+          <div class="mc-icon">🍑</div>
+          <div class="mc-text">
+            <strong>1장 · 도원결의</strong>
+            <span>글방울 RPG 시나리오</span>
+          </div>
+        </button>
+        <button class="menu-card focusable" data-nav="map">
           <div class="mc-icon">🗺️</div>
           <div class="mc-text">
             <strong>사자성어 영토쟁탈</strong>
@@ -124,6 +131,11 @@
       </nav>
     </div>
   </main>
+
+  <!-- ================= 1-B. 제1장 도원결의 (Phase 1 RPG 시나리오) ================= -->
+  <section id="view-ch1" class="view">
+    <div id="ch1-content" class="ch1-content"></div>
+  </section>
 
   <!-- ================= 2. 천하 영토 쟁탈 지도 뷰 ================= -->
   <section id="view-map" class="view">
@@ -479,6 +491,7 @@
   <script src="js/stories_ext.js"></script>
   <script src="js/data.js"></script>
   <script src="js/audio.js"></script>
+  <script src="js/chapter1.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
