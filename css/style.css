@@ -2210,5 +2210,88 @@ body.theme-webtoon .float-card {
   .ch1-arena { grid-template-columns: 1fr; }
 }
 
+/* ================= 통합 로비 4카드 & 지혜의 서 탭 패널 ================= */
+.lobby-menu.cols-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.book-extra-panel {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  padding-bottom: 28px;
+}
+
+.record-card {
+  border-radius: 16px;
+  padding: 18px 20px;
+  background: rgba(247, 241, 227, 0.96);
+  color: #1f1912;
+  border: 1.5px solid var(--gold);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.record-card strong { font-size: 17px; color: #1b140d; }
+.record-card .rc-tag {
+  align-self: flex-start;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--jade);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+}
+.record-card .rc-tag.warn { background: var(--crimson); }
+.record-card p { font-size: 14.5px; line-height: 1.5; color: #3a2f22; }
+.record-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 40px 24px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1.5px dashed var(--gold-dim);
+  color: rgba(247, 241, 227, 0.8);
+  font-size: 17px;
+}
+
+.gen-lv-pill {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(13, 18, 22, 0.88);
+  border: 1.5px solid var(--gold-bright);
+  color: var(--gold-bright);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.inv-pill-bar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 8px 0 12px;
+}
+.inv-pill {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(217, 178, 95, 0.16);
+  border: 1px solid var(--gold-bright);
+  color: var(--gold-bright);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+@media (max-width: 1080px) {
+  .lobby-menu.cols-4 { grid-template-columns: repeat(2, 1fr); }
+  .book-extra-panel { grid-template-columns: 1fr; }
+}
+
+
 
 

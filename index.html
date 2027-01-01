@@ -85,47 +85,33 @@
         </div>
       </div>
 
-      <nav class="lobby-menu cols-6">
-        <button class="menu-card primary focusable" data-nav="ch1">
-          <div class="mc-icon">🍑</div>
-          <div class="mc-text">
-            <strong>1장 · 도원결의</strong>
-            <span>글방울 RPG 시나리오</span>
-          </div>
-        </button>
-        <button class="menu-card focusable" data-nav="map">
+      <nav class="lobby-menu cols-4">
+        <button class="menu-card primary focusable" data-nav="map">
           <div class="mc-icon">🗺️</div>
           <div class="mc-text">
-            <strong>사자성어 영토쟁탈</strong>
-            <span>천하 8거점을 점령하라</span>
-          </div>
-        </button>
-        <button class="menu-card focusable" data-nav="story">
-          <div class="mc-icon">📜</div>
-          <div class="mc-text">
-            <strong>내가 제갈량이라면?</strong>
-            <span>긴 서사 · 8편 다중 분기</span>
+            <strong>모험 · 천하 대장정</strong>
+            <span>1장 도원결의부터 지도 진행</span>
           </div>
         </button>
         <button class="menu-card focusable" data-nav="quickbattle">
           <div class="mc-icon">⚔️</div>
           <div class="mc-text">
-            <strong>스킬 · 일기토 배틀</strong>
-            <span>중복 없는 퀴즈 대결</span>
+            <strong>자유 배틀 · 일기토</strong>
+            <span>원하는 과목 · 스킬 대결</span>
           </div>
         </button>
         <button class="menu-card focusable" data-nav="generals">
           <div class="mc-icon">🛡️</div>
           <div class="mc-text">
-            <strong>장수 열전</strong>
+            <strong>장수 · 파티 · 장비</strong>
             <span id="lobby-gen-count">3 / 8 합류</span>
           </div>
         </button>
         <button class="menu-card focusable" data-nav="idioms">
           <div class="mc-icon">📖</div>
           <div class="mc-text">
-            <strong>사자성어 도감</strong>
-            <span id="lobby-idiom-count">100종 수록</span>
+            <strong>지혜의 서 (도감)</strong>
+            <span id="lobby-idiom-count">사자성어 100선 · 오답노트</span>
           </div>
         </button>
       </nav>
@@ -368,12 +354,17 @@
     </div>
   </section>
 
-  <!-- ================= 6. 사자성어 도감 100선 뷰 ================= -->
+  <!-- ================= 6. 지혜의 서 (도감 · 선택 기록 · 오답 노트) ================= -->
   <section id="view-idioms" class="view">
     <div class="scroll-page">
       <div class="page-intro">
-        <h2>삼국지 · 교양 사자성어 도감 (100선)</h2>
-        <p>중복 없는 100개의 사자성어를 난이도별로 살펴보고, 영토 쟁탈전과 퀴즈 배틀에서 실력을 뽐내세요.</p>
+        <h2>지혜의 서(書) · 도감과 기록</h2>
+        <p>되찾은 사자성어 100선, 나의 선택이 남긴 흔적, 그리고 다시 볼 오답 노트를 한곳에서 확인하세요.</p>
+      </div>
+      <div id="book-tabs" class="idiom-filters">
+        <button class="story-tab active focusable" data-btab="idioms">📖 사자성어 100선</button>
+        <button class="story-tab focusable" data-btab="choices">🧭 기억된 선택</button>
+        <button class="story-tab focusable" data-btab="wrong">📓 오답 노트</button>
       </div>
       <div id="idiom-filters" class="idiom-filters">
         <button class="story-tab active focusable" data-lv="0">전체 (100)</button>
@@ -383,6 +374,7 @@
         <button class="story-tab focusable" data-lv="4">천재 · 도전</button>
       </div>
       <div id="idioms-grid" class="idioms-grid"></div>
+      <div id="book-extra-panel" class="book-extra-panel hidden"></div>
     </div>
   </section>
 

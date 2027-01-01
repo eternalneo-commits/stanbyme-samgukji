@@ -329,8 +329,8 @@
     $('lobby-diff-label').textContent = d.name;
     $('lobby-cat-label').textContent = CAT_LABELS[state.cat];
     $('lobby-art-label').textContent = state.artStyle === 'webtoon' ? '웹툰·만화' : '수묵·금박';
-    $('lobby-gen-count').textContent = `${state.unlockedGenerals.length} / ${DATA.generals.length} 합류`;
-    $('lobby-idiom-count').textContent = `${DATA.idioms.length}종 수록`;
+    $('lobby-gen-count').textContent = `${state.unlockedGenerals.length}/${DATA.generals.length} 합류 · 금화 ${state.gold || 0}`;
+    $('lobby-idiom-count').textContent = `사자성어 ${DATA.idioms.length}선 · 선택/오답`;
     $('hud-conquered').textContent = `${state.conquered.length}/${DATA.regions.length}`;
     $('hud-wis').textContent = state.wis;
     $('hud-ben').textContent = state.ben;
@@ -340,11 +340,11 @@
   }
 
   const VIEW_TITLES = {
-    map: '사자성어 100선 · 영토 쟁탈전',
-    story: '내가 제갈량이라면? · 8편 대서사',
-    battle: '스킬 · 일기토 배틀',
-    generals: '장수 열전',
-    idioms: '사자성어 · 어휘 도감 (100선)'
+    map: '모험 · 천하 대장정',
+    story: '모험 · 이야기와 선택지',
+    battle: '자유 배틀 · 일기토',
+    generals: '장수 · 파티 · 장비',
+    idioms: '지혜의 서(書) · 도감과 기록'
   };
 
   function showView(name) {
@@ -451,8 +451,16 @@
     $('rp-buff').textContent = owned ? '복습 방어전 가능 (보상+)' : r.buff;
 
     const storyBtn = $('btn-region-story');
-    if (r.storyId && DATA.stories.some((s) => s.id === r.storyId)) {
+    if (r.id === 'zhuoxian' && window.Chapter1) {
       storyBtn.classList.remove('hidden');
+      storyBtn.textContent = '🍑 1장 도원결의 시작 (스토리→전투)';
+      storyBtn.onclick = () => {
+        window.audio.playClick();
+        launchChapter1();
+      };
+    } else if (r.storyId && DATA.stories.some((s) => s.id === r.storyId)) {
+      storyBtn.classList.remove('hidden');
+      storyBtn.textContent = '📜 이야기 · 선택지 보기';
       storyBtn.onclick = () => {
         window.audio.playClick();
         currentStoryId = r.storyId;
@@ -464,7 +472,7 @@
       storyBtn.classList.add('hidden');
     }
 
-    $('btn-region-attack').textContent = owned ? '🛡️ 복습 방어전 출진' : '⚔️ 성 점령 출진';
+    $('btn-region-attack').textContent = owned ? '🛡️ 복습 재도전 (EXP·금화)' : '⚔️ 전투만 출진';
     $('btn-region-attack').onclick = () => {
       window.audio.gong();
       startBattle({ mode: 'region', region: r });
@@ -1142,17 +1150,40 @@
     updateBattleHUD();
   };
 
-  /* ---------- 5. 장수 열전 ---------- */
+  /* ---------- 5. 장수 · 파티 · 장비 ---------- */
+  function getGenProgress(gid) {
+    const g = (state.generals && state.generals[gid]) || { lv: 1, exp: 0, rank: '의용병' };
+    return g;
+  }
+
   function renderGenerals() {
     const grid = $('generals-grid');
     grid.innerHTML = '';
+    const inv = Array.isArray(state.inventory) ? state.inventory : [];
+    const intro = document.querySelector('#view-generals .page-intro');
+    if (intro) {
+      let bar = intro.querySelector('.inv-pill-bar');
+      if (!bar) {
+        bar = document.createElement('div');
+        bar.className = 'inv-pill-bar';
+        intro.appendChild(bar);
+      }
+      bar.innerHTML = `
+        <span class="inv-pill">💰 금화 ${state.gold || 0}</span>
+        <span class="inv-pill">💎 제련석 ${state.stones || 0}</span>
+        <span class="inv-pill">⚔️ 무(武) ${state.might || 0}</span>
+        ${inv.map((t) => `<span class="inv-pill">🏺 ${t}</span>`).join('')}
+      `;
+    }
     DATA.generals.forEach((g) => {
       const unlocked = state.unlockedGenerals.includes(g.id);
       const isActive = state.activeGeneralId === g.id;
+      const prog = getGenProgress(g.id);
       const card = document.createElement('button');
       card.className = `gen-card focusable ${unlocked ? '' : 'locked'} ${isActive ? 'active-gen' : ''}`;
       card.innerHTML = `
-        ${isActive ? '<span class="active-ribbon">출진 중</span>' : ''}
+        ${isActive ? '<span class="active-ribbon">선봉 출진</span>' : ''}
+        ${unlocked ? `<span class="gen-lv-pill">Lv.${prog.lv} · ${prog.rank}</span>` : ''}
         <img src="${imgPath(g.img)}" alt="${g.name}" />
         <div class="gen-card-body">
           <div class="gen-card-top"><strong>${g.name}</strong><span class="rarity-tag">${g.rarity}</span></div>
@@ -1166,7 +1197,8 @@
   }
 
   function openGeneralModal(g, unlocked) {
-    $('mg-title').textContent = `${g.name} · ${g.courtesy}`;
+    const prog = getGenProgress(g.id);
+    $('mg-title').textContent = `${g.name} · ${g.courtesy} (Lv.${prog.lv} ${prog.rank})`;
     $('mg-img').src = imgPath(g.img);
     const fEl = $('mg-faction');
     fEl.className = `faction-tag ${g.faction}`;
@@ -1178,9 +1210,9 @@
     $('mg-skill-name').textContent = `고유 필살기: ${g.skillName}`;
     $('mg-skill-desc').textContent = g.skillDesc;
     $('mg-stats').innerHTML = `
-      <div class="mg-stat-item"><small>무력</small><strong>${g.stats.atk}</strong></div>
-      <div class="mg-stat-item"><small>지력</small><strong>${g.stats.wis}</strong></div>
-      <div class="mg-stat-item"><small>체력</small><strong>${g.stats.hp}</strong></div>
+      <div class="mg-stat-item"><small>무력</small><strong>${g.stats.atk + (prog.lv - 1) * 3}</strong></div>
+      <div class="mg-stat-item"><small>지력</small><strong>${g.stats.wis + (prog.lv - 1) * 3}</strong></div>
+      <div class="mg-stat-item"><small>체력</small><strong>${g.stats.hp + (prog.lv - 1) * 12}</strong></div>
     `;
     const btn = $('btn-select-active-gen');
     if (unlocked) {
@@ -1201,28 +1233,87 @@
     $('modal-general').classList.remove('hidden');
   }
 
-  /* ---------- 6. 사자성어 도감 100선 + 필터 ---------- */
+  /* ---------- 6. 지혜의 서 (사자성어 100선 · 기억된 선택 · 오답 노트) ---------- */
+  let bookTab = 'idioms';
+  const CHOICE_DESC = {
+    riddle: { title: '수수께끼로 겨루기 (주막)', desc: '삼고초려에서 관우가 이 수수께끼를 꺼내 문지기를 통과합니다.' },
+    meal: { title: '같이 밥 먹기 (주막)', desc: '관도에서 관우가 떠날 때 서생에게만 속마음을 말합니다.' },
+    arm: { title: '팔씨름 심판 (주막)', desc: '호뢰관에서 장비가 서생을 선봉 심판으로 부릅니다.' },
+    ledger: { title: '장부 만들기 (장세평)', desc: '적벽에서 장세평이 군량을 보내 줍니다.' },
+    village: { title: '마을 지키기 (장세평)', desc: '장판파에서 탁현 사람들이 길을 안내합니다.' },
+    vanguard: { title: '선봉에 서기 (장세평)', desc: '한중에서 첫 일기토 보너스를 얻습니다.' },
+    gorge: { title: '좁은 골짜기 작전 (1장 전투)', desc: '성문 단계 황건 목책 체력을 15% 줄인 채 시작했습니다.' },
+    refuge: { title: '피난 길 수호 (1장 전투)', desc: '아군 최대 체력을 15% 높여 싸웠습니다.' },
+    charge: { title: '정면 돌파 (1장 전투)', desc: '필살기 기력을 50% 채우고 출발했습니다.' }
+  };
+
   function renderIdioms() {
     const grid = $('idioms-grid');
-    grid.innerHTML = '';
-    const list = idiomFilterLv === 0 ? DATA.idioms : DATA.idioms.filter((it) => it.level === idiomFilterLv);
-    list.forEach((it) => {
-      const card = document.createElement('article');
-      card.className = 'idiom-card';
-      card.innerHTML = `
-        <div class="ic-top">
-          <span class="ic-tag">${it.tag}</span>
-          <span class="ic-lv">${DIFF_LABELS[it.level]?.short || '중급'}</span>
-        </div>
-        <div class="ic-hanja">${it.hanja}</div>
-        <div class="ic-kor">${it.kor} — ${it.literal}</div>
-        <p class="ic-meaning">${it.meaning}</p>
-        <p class="ic-origin"><strong>유래:</strong> ${it.origin}</p>
-        <p class="ic-ex">예) “${it.example}”</p>
-      `;
-      grid.appendChild(card);
-    });
+    const filters = $('idiom-filters');
+    const extra = $('book-extra-panel');
+    if (bookTab === 'idioms') {
+      filters.classList.remove('hidden');
+      grid.classList.remove('hidden');
+      extra.classList.add('hidden');
+      grid.innerHTML = '';
+      const list = idiomFilterLv === 0 ? DATA.idioms : DATA.idioms.filter((it) => it.level === idiomFilterLv);
+      list.forEach((it) => {
+        const card = document.createElement('article');
+        card.className = 'idiom-card';
+        card.innerHTML = `
+          <div class="ic-top">
+            <span class="ic-tag">${it.tag}</span>
+            <span class="ic-lv">${DIFF_LABELS[it.level]?.short || '중급'}</span>
+          </div>
+          <div class="ic-hanja">${it.hanja}</div>
+          <div class="ic-kor">${it.kor} — ${it.literal}</div>
+          <p class="ic-meaning">${it.meaning}</p>
+          <p class="ic-origin"><strong>유래:</strong> ${it.origin}</p>
+          <p class="ic-ex">예) “${it.example}”</p>
+        `;
+        grid.appendChild(card);
+      });
+    } else if (bookTab === 'choices') {
+      filters.classList.add('hidden');
+      grid.classList.add('hidden');
+      extra.classList.remove('hidden');
+      const keys = Object.values(state.choiceFlags || {});
+      if (!keys.length) {
+        extra.innerHTML = `<div class="record-empty">아직 기록된 선택이 없습니다.<br /><strong>모험 · 천하 대장정 → 탁현 (1장 도원결의)</strong>을 플레이하면 여기에 새겨집니다!</div>`;
+      } else {
+        extra.innerHTML = keys.map((k) => {
+          const info = CHOICE_DESC[k] || { title: k, desc: '뒤의 장에서 다시 돌아올 선택입니다.' };
+          return `<div class="record-card"><span class="rc-tag">기억됨</span><strong>${info.title}</strong><p>${info.desc}</p></div>`;
+        }).join('');
+      }
+    } else {
+      filters.classList.add('hidden');
+      grid.classList.add('hidden');
+      extra.classList.remove('hidden');
+      const wrongs = Array.isArray(state.wrongNote) ? state.wrongNote : [];
+      if (!wrongs.length) {
+        extra.innerHTML = `<div class="record-empty">아직 틀린 문제가 없습니다. 정말 대단해요! 🎉</div>`;
+      } else {
+        extra.innerHTML = wrongs.map((w) => `
+          <div class="record-card">
+            <span class="rc-tag warn">${(w.cat || '복습').toUpperCase()}</span>
+            <strong>${w.q}</strong>
+            <p><strong>정답:</strong> ${w.a}</p>
+            <p>${w.e || ''}</p>
+          </div>
+        `).join('');
+      }
+    }
   }
+
+  qs('#book-tabs .story-tab').forEach((btn) => {
+    btn.onclick = () => {
+      window.audio.playClick();
+      bookTab = btn.dataset.btab;
+      qs('#book-tabs .story-tab').forEach((b) => b.classList.toggle('active', b === btn));
+      renderIdioms();
+    };
+  });
 
   qs('#idiom-filters .story-tab').forEach((btn) => {
     btn.onclick = () => {
@@ -1336,55 +1427,59 @@
   $('btn-lobby-sound').onclick = () => { window.audio.toggle(); updateHUD(); };
   $('btn-close-gen').onclick = () => $('modal-general').classList.add('hidden');
 
+  function launchChapter1() {
+    if (!window.Chapter1) return;
+    window.Chapter1.open({
+      imgPath,
+      toast,
+      getPlayerName: () => state.name || `플레이어 ${store.activeUser + 1}`,
+      onEnterCh1: () => {
+        qs('.view').forEach((v) => v.classList.remove('active'));
+        $('view-ch1').classList.add('active');
+        $('top-hud').classList.remove('hidden');
+        $('hud-title').textContent = '제1장 · 도원결의 (RPG 시나리오)';
+        state.view = 'ch1';
+        resetParticles('petal');
+        window.audio.startBGM('lobby');
+      },
+      goView: (v) => showView(v),
+      addWrongNote: (q) => {
+        if (!Array.isArray(state.wrongNote)) state.wrongNote = [];
+        if (!state.wrongNote.some((x) => x.q === q.q)) {
+          state.wrongNote.push({ q: q.q, a: q.o[q.a], e: q.e, cat: q.cat });
+          saveState();
+        }
+      },
+      grantChapter1Reward: ({ leadExp, subExp, gold, stones, treasure, traits, choices, applyExp }) => {
+        state.wis = (state.wis || 0) + (traits.wis || 0);
+        state.ben = (state.ben || 0) + (traits.ben || 0);
+        state.might = (state.might || 0) + (traits.might || 0);
+        state.gold = (state.gold || 0) + gold;
+        state.stones = (state.stones || 0) + stones;
+        if (!Array.isArray(state.inventory)) state.inventory = [];
+        if (!state.inventory.includes(treasure)) state.inventory.push(treasure);
+        state.choiceFlags = { ...(state.choiceFlags || {}), ...choices };
+        ['liubei', 'guanyu', 'zhangfei'].forEach((id) => {
+          if (!state.unlockedGenerals.includes(id)) state.unlockedGenerals.push(id);
+        });
+        const lead = applyExp(state, 'guanyu', leadExp);
+        applyExp(state, 'liubei', subExp);
+        applyExp(state, 'zhangfei', subExp);
+        if (!state.storiesDone.includes('peach_garden')) state.storiesDone.push('peach_garden');
+        saveState();
+        updateHUD();
+        return { leadExp, subExp, lead };
+      }
+    });
+  }
+
   qs('.menu-card').forEach((btn) => {
     btn.onclick = () => {
       window.audio.ensure();
       window.audio.playClick();
       const nav = btn.dataset.nav;
-      if (nav === 'ch1' && window.Chapter1) {
-        window.Chapter1.open({
-          imgPath,
-          toast,
-          getPlayerName: () => state.name || `플레이어 ${store.activeUser + 1}`,
-          onEnterCh1: () => {
-            qs('.view').forEach((v) => v.classList.remove('active'));
-            $('view-ch1').classList.add('active');
-            $('top-hud').classList.remove('hidden');
-            $('hud-title').textContent = '제1장 · 도원결의 (RPG 시나리오)';
-            state.view = 'ch1';
-            resetParticles('petal');
-            window.audio.startBGM('lobby');
-          },
-          goView: (v) => showView(v),
-          addWrongNote: (q) => {
-            if (!Array.isArray(state.wrongNote)) state.wrongNote = [];
-            if (!state.wrongNote.some((x) => x.q === q.q)) {
-              state.wrongNote.push({ q: q.q, a: q.o[q.a], e: q.e, cat: q.cat });
-              saveState();
-            }
-          },
-          grantChapter1Reward: ({ leadExp, subExp, gold, stones, treasure, traits, choices, applyExp }) => {
-            state.wis = (state.wis || 0) + (traits.wis || 0);
-            state.ben = (state.ben || 0) + (traits.ben || 0);
-            state.might = (state.might || 0) + (traits.might || 0);
-            state.gold = (state.gold || 0) + gold;
-            state.stones = (state.stones || 0) + stones;
-            if (!Array.isArray(state.inventory)) state.inventory = [];
-            if (!state.inventory.includes(treasure)) state.inventory.push(treasure);
-            state.choiceFlags = { ...(state.choiceFlags || {}), ...choices };
-            ['liubei', 'guanyu', 'zhangfei'].forEach((id) => {
-              if (!state.unlockedGenerals.includes(id)) state.unlockedGenerals.push(id);
-            });
-            const lead = applyExp(state, 'guanyu', leadExp);
-            applyExp(state, 'liubei', subExp);
-            applyExp(state, 'zhangfei', subExp);
-            if (!state.storiesDone.includes('peach_garden')) state.storiesDone.push('peach_garden');
-            saveState();
-            updateHUD();
-            return { leadExp, subExp, lead };
-          }
-        });
-      } else if (nav === 'quickbattle') startBattle({ mode: 'quick' });
+      if (nav === 'ch1') launchChapter1();
+      else if (nav === 'quickbattle') startBattle({ mode: 'quick' });
       else showView(nav);
     };
   });
